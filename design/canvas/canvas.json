@@ -1,18 +1,166 @@
-{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-15T16:20:00Z"},"title":"Folium — desenho do app","launch":{"view":"canvas"},"pages":[],
-"boards":{
-"Main.dc.html":{"x":470,"y":0,"w":390,"h":844,"title":"1 · Estante (início)","is_interactive":true},
-"Importar.dc.html":{"x":0,"y":0,"w":390,"h":844,"title":"0 · Mudança do Libib"},
-"Scan.dc.html":{"x":940,"y":0,"w":390,"h":844,"title":"2 · Escanear lombada","is_interactive":true},
-"Livro.dc.html":{"x":1410,"y":0,"w":390,"h":844,"title":"3 · Ficha do livro"},
-"Raridades.dc.html":{"x":0,"y":1264,"w":390,"h":844,"title":"4 · Raridades anglicanas"},
-"Gibis.dc.html":{"x":470,"y":1264,"w":390,"h":844,"title":"5 · Gibis e TMJ","is_interactive":true},
-"Casa.dc.html":{"x":940,"y":1264,"w":390,"h":844,"title":"6 · Casa compartilhada"}
-},
-"order":["Main.dc.html","Importar.dc.html","Scan.dc.html","Livro.dc.html","Raridades.dc.html","Gibis.dc.html","Casa.dc.html"],
-"notes":{
-"t1":{"x":0,"y":-300,"text":"Folium · guardar, achar e cuidar","kind":"title1","maxW":1800},
-"t2":{"x":0,"y":964,"text":"Coleções e a casa","kind":"title1","maxW":1330},
-"n1":{"x":1880,"y":0,"w":340,"text":"Conceito: um jogo aconchegante de arrumar a biblioteca. A estante do app é o gêmeo da estante real (4 módulos × 5 prateleiras, como nas fotos). Cada livro tem um endereço: Estante B · Prateleira 2 · 5º da esquerda. Escanear a lombada é o gesto principal, como no vídeo: enquadrar, ajustar os 4 cantos, endireitar e ver a lombada voar até o lugar.","fill":"orange"},
-"n2":{"x":1880,"y":520,"w":340,"text":"Microinterações: lombada sobe e brilha ao tocar; busca acende o livro na estante e treme de leve; som de madeira e háptico ao encaixar; prateleira cheia ganha um carimbo; luz do abajur acompanha a hora do dia.","fill":"teal"},
-"n3":{"x":1410,"y":1264,"w":340,"text":"Dados reais do CSV: 484 livros, todos na coleção Biblioteca Loreglas, 10 com a tag anglicanismo, 103 sem ISBN, 114 sem editora e 187 sem data. A importação vira uma missão de arrumação em vez de um formulário.","fill":"blue"}
-},"designSystems":[]}
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-15T16:20:00Z"
+ },
+ "title": "Folium — desenho do app",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "1 · Estante (início)",
+   "is_interactive": true
+  },
+  "Importar.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "0 · Mudança do Libib"
+  },
+  "Livro.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "2 · Ficha do livro"
+  },
+  "Casa.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "3 · Jornada da casa"
+  },
+  "Scan.dc.html": {
+   "x": 0,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "4 · Prateleira inteira, com IA",
+   "is_interactive": true
+  },
+  "Ajustar.dc.html": {
+   "x": 470,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "5 · Uma lombada"
+  },
+  "Codigo.dc.html": {
+   "x": 940,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "6 · Código de barras e ISBN"
+  },
+  "Capa.dc.html": {
+   "x": 1410,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "7 · Capa de gibi"
+  },
+  "Raridades.dc.html": {
+   "x": 0,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "8 · Gabinete de raridades",
+   "is_interactive": true
+  },
+  "Gibis.dc.html": {
+   "x": 470,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "9 · Gibis e TMJ",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Importar.dc.html",
+  "Livro.dc.html",
+  "Casa.dc.html",
+  "Scan.dc.html",
+  "Ajustar.dc.html",
+  "Codigo.dc.html",
+  "Capa.dc.html",
+  "Raridades.dc.html",
+  "Gibis.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -300,
+   "text": "Folium · guardar, achar e cuidar",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "t2": {
+   "x": 0,
+   "y": 964,
+   "text": "Cadastrar de quatro jeitos",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "t3": {
+   "x": 0,
+   "y": 2228,
+   "text": "Coleções",
+   "kind": "title1",
+   "maxW": 860
+  },
+  "n1": {
+   "x": 1880,
+   "y": 0,
+   "w": 340,
+   "text": "Conceito: um jogo aconchegante de arrumar a biblioteca. A estante do app é o gêmeo da estante real (4 módulos × 5 prateleiras). As lombadas destas telas são as suas, recortadas das fotos que você mandou. Cada livro tem endereço: Estante C · Prateleira 2 · 11º da esquerda. Cadastrar rende folhas, as folhas sobem o nível da casa e destravam enfeites para a estante.",
+   "fill": "orange"
+  },
+  "n2": {
+   "x": 1880,
+   "y": 520,
+   "w": 340,
+   "text": "Microinterações: a lombada sobe e brilha ao tocar; arrastar o dedo pela prateleira mostra o título de cada livro com um toque háptico; a busca acende o livro no lugar; a lombada escaneada voa até a prateleira com som de madeira; o selo carimba na tela; a caneca solta vapor e as luzinhas piscam.",
+   "fill": "teal"
+  },
+  "n4": {
+   "x": 1880,
+   "y": 1264,
+   "w": 420,
+   "text": "Onde a IA entra (Claude, com a sua chave da Anthropic, guardada no Keychain). 1) Foto da prateleira: o aparelho acha cada lombada e o Claude lê título e autor, casa com o catálogo do Libib e deixa só as dúvidas para você. 2) Capa de gibi: o Claude identifica série e número. 3) Raridades: rascunho do texto, que você revisa. Endireitar e corrigir luz acontece no aparelho. O Claude lê imagens, não edita fotos.",
+   "fill": "purple"
+  },
+  "n5": {
+   "x": 2380,
+   "y": 1264,
+   "w": 420,
+   "text": "SwiftUI e Apple por baixo. SwiftData com CloudKit compartilhado para a biblioteca do casal. VisionKit DataScanner para o código de barras ao vivo. Vision para achar retângulos e texto, Core Image para endireitar. matchedGeometryEffect e transição de zoom da lombada para a ficha. PhaseAnimator e KeyframeAnimator no voo da lombada e no carimbo. sensoryFeedback para o háptico. TipKit nas dicas, Swift Charts no progresso, WidgetKit para o que falta do álbum, App Intents e Spotlight para perguntar onde está um livro, ShareLink na lista de caça.",
+   "fill": "green"
+  },
+  "n3": {
+   "x": 940,
+   "y": 2528,
+   "w": 340,
+   "text": "Dados reais do CSV: 484 livros, todos na coleção Biblioteca Loreglas, 10 com a tag anglicanismo, 14 de Robinson Cavalcanti, 103 sem ISBN, 114 sem editora. O Libib trazia Good Omens com autor Grupo Record: a leitura do ISBN corrige esse tipo de coisa. O motivo de cada raridade fica em branco para vocês escreverem.",
+   "fill": "blue"
+  },
+  "n6": {
+   "x": 1360,
+   "y": 2528,
+   "w": 340,
+   "text": "O que é exemplo: níveis, folhas, missões e quais edições da TMJ estão coladas. Considerei 100 edições na 1ª série. As capas de livro aqui são desenhadas; no app elas vêm pelo ISBN. As capas de gibi vêm da foto que você tira.",
+   "fill": "gray"
+  }
+ },
+ "designSystems": []
+}

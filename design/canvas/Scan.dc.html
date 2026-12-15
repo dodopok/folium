@@ -2,137 +2,90 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Folium · Escanear lombada</title>
+<title>Folium · Escanear prateleira</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&amp;family=Nunito:wght@500;700;800&amp;display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&amp;family=Nunito:wght@500;700;800&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-a{color:#F2B35E}a:hover{color:#FFD08A}
-@keyframes scan{0%{top:6%}100%{top:90%}}
-@keyframes drop{0%{transform:translate(-120px,-260px) rotate(-25deg)}70%{transform:translate(0,6px) rotate(3deg)}100%{transform:translate(0,0) rotate(0)}}
-@keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
-@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.scr{animation:fade .3s ease}
+a{color:#F4B860}a:hover{color:#FFD79A}
+.sv{background-image:url(/_blob/a7ffb6225b6947322117ca8418797d28)}
+.ss{background-image:url(/_blob/e617bc63d5514b2b39c89fd29cd6cf3b)}
+.sc{background-image:url(/_blob/7565c14dd47069a245a3cbe94a22a3e4)}
+.adj{background-image:url(/_blob/409436f5f5ac6d68ccac3582e41b22f1)}
+.sp{border:0;padding:0;margin:0;flex:none;background-repeat:no-repeat;border-radius:2px 2px 1px 1px;box-shadow:inset 2px 0 2px rgba(255,255,255,.14),inset -3px 0 5px rgba(0,0,0,.5),1px 0 0 rgba(0,0,0,.55);transition:transform .2s cubic-bezier(.2,.9,.3,1.3)}
+button.sp{cursor:pointer}
+button.sp:hover{transform:translateY(-4px)}
+.sp.on{transform:translateY(-14px) rotate(-1.5deg);box-shadow:0 0 0 2px #F4B860,0 0 18px 4px rgba(244,184,96,.65);z-index:2;animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 2px #F4B860,0 0 14px 2px rgba(244,184,96,.5)}50%{box-shadow:0 0 0 2px #FFD79A,0 0 24px 7px rgba(244,184,96,.8)}}
+@keyframes rise{from{transform:translateY(36px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes steam{0%{transform:translateY(4px);opacity:0}40%{opacity:.7}100%{transform:translateY(-10px);opacity:0}}
+@keyframes twinkle{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes sweep{0%{transform:translateY(0)}100%{transform:translateY(190px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes stamp{0%{transform:scale(1.8) rotate(-18deg);opacity:0}60%{transform:scale(.94) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+.sheet{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
+.noscroll::-webkit-scrollbar{display:none}.noscroll{scrollbar-width:none}
+
 </style>
 </helmet>
-<div style="width:390px;height:844px;box-sizing:border-box;background:#0F0C0A;color:#F4EADB;font-family:Nunito,system-ui,sans-serif;position:relative;overflow:hidden">
-
-  <div style="position:absolute;top:16px;left:16px;right:16px;display:flex;align-items:center;gap:12px;z-index:3">
-    <a href="Main.dc.html" aria-label="Fechar" style="width:44px;height:44px;border-radius:50%;background:rgba(31,25,21,.8);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F4EADB" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
-    <div style="flex:1;display:flex;gap:6px">
-      <sc-for list="{{ dots }}" as="d" hint-placeholder-count="4"><div style="{{ d.style }}"></div></sc-for>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#1A1410;color:#F6ECDD;font-family:Nunito,system-ui,sans-serif;position:relative;overflow:hidden;display:flex;flex-direction:column;background:#0D0A08">
+  <div style="display:flex;align-items:center;gap:10px;padding:12px 12px 8px;flex:none">
+    <a href="Main.dc.html" aria-label="Fechar" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#F6ECDD;border-radius:14px;background:#261E18"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0"><h1 style="margin:0;font-family:Fraunces,serif;font-weight:700;font-size:19px;line-height:1.15">Prateleira inteira</h1><span style="font-size:12.500px;font-weight:700;color:#CDBBA4">Uma foto. O Folium acha e lê cada lombada.</span></div>
+  </div>
+  <div style="position:relative;width:390px;height:267px;flex:none;overflow:hidden">
+    <img src="/_blob/fff8bd90f074f6136acbada4cb852088" alt="Foto de uma prateleira com 22 livros" style="width:390px;height:267px;display:block">
+    <svg viewBox="0 0 390 267" width="390" height="267" style="position:absolute;inset:0" role="img" aria-label="Contorno de cada lombada encontrada na foto">
+      <polygon points="20.4,59.2 36.2,60.2 39.4,234.3 21.7,234.9" fill="rgba(143,183,155,.12)" stroke="#8FB79B" stroke-width="1.300" stroke-linejoin="round" ></polygon><polygon points="38.8,65.0 49.7,65.0 53.4,234.9 41.8,235.1" fill="rgba(143,183,155,.12)" stroke="#8FB79B" stroke-width="1.300" stroke-linejoin="round" ></polygon><polygon points="50.7,67.1 74.3,67.5 77.4,234.9 53.9,235.4" fill="rgba(143,183,155,.12)" stroke="#8FB79B" stroke-width="1.300" stroke-linejoin="round" ></polygon><polygon points="75.5,70.2 89.0,70.2 106.6,234.9 94.0,235.4" fill="rgba(143,183,155,.12)" stroke="#8FB79B" stroke-width="1.300" stroke-linejoin="round" ></polygon><polygon points="92.9,86.0 98.5,86.0 115.1,234.9 109.9,235.1" fill="rgba(244,184,96,.10)" stroke="#F4B860" stroke-width="1.300" stroke-linejoin="round" stroke-dasharray="4 3"></polygon><polygon points="97.9,70.8 110.3,70.8 128.4,234.9 115.7,235.4" fill="rgba(143,183,155,.12)" stroke="#8FB79B" stroke-width="1.300" stroke-linejoin="round" ></polygon><polygon points="110.3,63.8 132.0,63.8 150.0,233.8 128.8,235.9" fill="rgba(143,183,155,.12)" stroke="#8FB79B" stroke-width="1.300" stroke-linejoin="round" ></polygon><polygon points="134.8,91.1 142.1,91.1 161.6,234.3 152.5,234.3" fill="rgba(143,183,155,.12)" stroke="#8FB79B" stroke-width="1.300" stroke-linejoin="round" ></polygon><polygon points="142.3,89.7 149.2,89.7 170.5,233.8 161.6,234.3" fill="rgba(143,183,155,.12)" stroke="#8FB79B" stroke-width="1.300" stroke-linejoin="round" ></polygon><polygon points="145.7,77.1 155.2,77.3 179.0,234.3 170.5,234.3" fill="rgba(143,183,155,.12)" stroke="#8FB79B" stroke-width="1.300" stroke-linejoin="round" ></polygon><polygon points="156.6,78.7 170.5,78.4 193.8,233.3 179.2,234.3" fill="rgba(143,183,155,.12)" stroke="#8FB79B" stroke-width="1.300" stroke-linejoin="round" ></polygon><polygon points="174.9,100.8 188.5,100.6 209.6,232.8 194.3,234.9" fill="rgba(244,184,96,.10)" stroke="#F4B860" stroke-width="1.300" stroke-linejoin="round" stroke-dasharray="4 3"></polygon><polygon points="188.6,93.9 196.3,93.9 218.7,234.9 209.7,234.9" fill="rgba(143,183,155,.12)" stroke="#8FB79B" stroke-width="1.300" stroke-linejoin="round" ></polygon><polygon points="194.9,78.4 202.9,78.4 227.3,235.1 219.0,235.4" fill="rgba(143,183,155,.12)" stroke="#8FB79B" stroke-width="1.300" stroke-linejoin="round" ></polygon><polygon points="210.8,79.2 232.4,78.1 255.6,233.8 233.2,235.1" fill="rgba(143,183,155,.12)" stroke="#8FB79B" stroke-width="1.300" stroke-linejoin="round" ></polygon><polygon points="236.7,89.4 251.4,89.4 275.5,234.9 256.7,234.9" fill="rgba(244,184,96,.10)" stroke="#F4B860" stroke-width="1.300" stroke-linejoin="round" stroke-dasharray="4 3"></polygon><polygon points="252.5,89.4 265.1,89.4 287.8,234.9 275.5,234.9" fill="rgba(244,184,96,.10)" stroke="#F4B860" stroke-width="1.300" stroke-linejoin="round" stroke-dasharray="4 3"></polygon><polygon points="263.0,79.2 276.8,79.2 300.5,235.4 288.4,235.4" fill="rgba(143,183,155,.12)" stroke="#8FB79B" stroke-width="1.300" stroke-linejoin="round" ></polygon><polygon points="277.0,79.2 288.6,79.2 314.8,235.4 301.1,235.4" fill="rgba(143,183,155,.12)" stroke="#8FB79B" stroke-width="1.300" stroke-linejoin="round" ></polygon><polygon points="288.6,78.1 303.6,78.1 325.8,235.4 314.8,235.4" fill="rgba(143,183,155,.12)" stroke="#8FB79B" stroke-width="1.300" stroke-linejoin="round" ></polygon><polygon points="323.4,76.0 338.9,76.0 347.7,235.4 334.3,235.4" fill="rgba(143,183,155,.12)" stroke="#8FB79B" stroke-width="1.300" stroke-linejoin="round" ></polygon><polygon points="348.5,73.5 373.3,73.5 374.7,235.4 351.9,235.4" fill="rgba(143,183,155,.12)" stroke="#8FB79B" stroke-width="1.300" stroke-linejoin="round" ></polygon>
+    </svg>
+    <div aria-hidden="true" style="{{ hl }}"></div>
+    <div style="position:absolute;left:0;right:0;top:56px;height:3px;background:#F4B860;box-shadow:0 0 16px 4px rgba(244,184,96,.7);opacity:.85;animation:sweep 2.800s ease-in-out infinite alternate" aria-hidden="true"></div>
+  </div>
+  <div style="display:flex;gap:8px;padding:12px 14px 4px;flex:none">
+    <span style="display:flex;align-items:center;gap:6px;min-height:32px;padding:0 11px;border-radius:999px;background:#22332A;color:#BFE3C9;font-size:12.500px;font-weight:800"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>18 reconhecidas</span>
+    <span style="display:flex;align-items:center;gap:6px;min-height:32px;padding:0 11px;border-radius:999px;background:#3A2B14;color:#FFD79A;font-size:12.500px;font-weight:800"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>4 para você conferir</span>
+  </div>
+  <div class="noscroll" style="display:flex;align-items:flex-end;gap:5px;padding:10px 14px 8px;overflow-x:auto;flex:none;height:134px">
+    <sc-for list="{{ thumbs }}" as="t" hint-placeholder-count="12">
+      <button onClick="{{ t.pick }}" class="{{ t.cls }}" style="{{ t.style }}" aria-label="{{ t.full }}"></button>
+    </sc-for>
+  </div>
+  <div style="margin:4px 14px 0;background:#F6ECDD;color:#1A1410;border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:none;min-height:118px;box-sizing:border-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <span style="{{ badge }}">{{ badgeText }}</span>
+      <span style="font-size:12px;font-weight:800;color:#5C4E42">{{ pos }}</span>
+    </div>
+    <span style="font-family:Fraunces,serif;font-weight:700;font-size:18px;line-height:1.15">{{ title }}</span>
+    <span style="font-size:13px;font-weight:700;color:#5C4E42">{{ sub }}</span>
+    <div style="display:flex;gap:14px;margin-top:2px">
+      <a href="Ajustar.dc.html" style="color:#7A4E12;font-size:13px;font-weight:800;min-height:32px;display:flex;align-items:center">Ajustar cantos</a>
+      <a href="Codigo.dc.html" style="color:#7A4E12;font-size:13px;font-weight:800;min-height:32px;display:flex;align-items:center">Não é este, ler o código</a>
     </div>
   </div>
-
-  <sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}">
-    <div class="scr" style="position:absolute;inset:0;display:flex;flex-direction:column">
-      <div style="flex:1;position:relative;background:#2A211B;overflow:hidden">
-        <div style="position:absolute;inset:0;display:flex;align-items:flex-end;gap:3px;padding:0 0 120px 10px;filter:blur(2px);opacity:.55">
-          <sc-for list="{{ bg }}" as="b" hint-placeholder-count="20"><div style="{{ b }}"></div></sc-for>
-        </div>
-        <div style="position:absolute;left:150px;top:150px;width:90px;height:440px;border:2.5px dashed #F4EADB;border-radius:10px;display:flex;align-items:center;justify-content:center">
-          <div style="width:44px;height:410px;background:#2E6E73;border-radius:3px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.5)"><span style="writing-mode:vertical-rl;font:800 15px Fraunces,serif;color:#F4EADB;letter-spacing:.04em">O DRAMA DA DOUTRINA</span></div>
-          <div style="position:absolute;left:-6px;right:-6px;height:3px;background:#F2B35E;box-shadow:0 0 14px #F2B35E;animation:scan 1.8s ease-in-out infinite alternate"></div>
-        </div>
-        <p style="position:absolute;top:84px;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap;background:rgba(15,12,10,.82);border-radius:999px;padding:8px 16px;font-weight:800;font-size:15px">Encaixe uma lombada na moldura</p>
-      </div>
-      <div style="height:190px;background:#0F0C0A;display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:16px">
-        <div style="display:flex;background:#2C241E;border-radius:999px;padding:4px">
-          <span style="background:#F4EADB;color:#1F1915;border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px">Uma lombada</span>
-          <span style="padding:8px 14px;font-weight:800;font-size:13px;color:#C9B9A3">Prateleira inteira</span>
-        </div>
-        <button onClick="{{ next }}" aria-label="Fotografar" style="width:76px;height:76px;border-radius:50%;border:5px solid #F4EADB;background:#F2B35E;cursor:pointer"></button>
-      </div>
-    </div>
-  </sc-if>
-
-  <sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}">
-    <div class="scr" style="position:absolute;inset:0;display:flex;flex-direction:column;padding:84px 20px 24px;box-sizing:border-box;gap:16px">
-      <p style="margin:0;text-align:center;font-weight:800;font-size:15px">Arraste os 4 cantos até a lombada</p>
-      <div style="flex:1;position:relative;background:#2A211B;border-radius:18px;display:flex;align-items:center;justify-content:center">
-        <div style="width:48px;height:440px;background:#2E6E73;transform:rotate(3deg);border-radius:3px;display:flex;align-items:center;justify-content:center"><span style="writing-mode:vertical-rl;font:800 15px Fraunces,serif;color:#F4EADB">O DRAMA DA DOUTRINA</span></div>
-        <div style="position:absolute;left:146px;top:62px;width:16px;height:16px;border-radius:50%;background:#F4EADB;border:3px solid #F2B35E"></div>
-        <div style="position:absolute;left:192px;top:66px;width:16px;height:16px;border-radius:50%;background:#F4EADB;border:3px solid #F2B35E"></div>
-        <div style="position:absolute;left:170px;bottom:60px;width:16px;height:16px;border-radius:50%;background:#F4EADB;border:3px solid #F2B35E"></div>
-        <div style="position:absolute;left:216px;bottom:64px;width:16px;height:16px;border-radius:50%;background:#F4EADB;border:3px solid #F2B35E"></div>
-        <div style="position:absolute;left:176px;top:-6px;width:74px;height:74px;border-radius:50%;border:3px solid #F4EADB;background:#2E6E73;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.5)">
-          <div style="position:absolute;left:22px;top:30px;width:12px;height:12px;border-radius:50%;border:2px solid #F2B35E"></div>
-          <div style="position:absolute;left:0;top:0;width:30px;height:74px;background:#2A211B"></div>
-        </div>
-      </div>
-      <div style="display:flex;gap:12px">
-        <button onClick="{{ back }}" style="flex:1;height:52px;border-radius:16px;border:1.5px solid #43372D;background:transparent;color:#F4EADB;font:800 15px Nunito,sans-serif;cursor:pointer">Refazer</button>
-        <button onClick="{{ next }}" style="flex:1;height:52px;border-radius:16px;border:0;background:#F4EADB;color:#1F1915;font:800 15px Nunito,sans-serif;cursor:pointer">Endireitar</button>
-      </div>
-    </div>
-  </sc-if>
-
-  <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
-    <div class="scr" style="position:absolute;inset:0;background:#1F1915;padding:84px 20px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
-      <div style="display:flex;gap:16px;align-items:flex-start">
-        <div style="width:40px;height:250px;background:#2E6E73;border-radius:3px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 10px 24px rgba(0,0,0,.5)"><span style="writing-mode:vertical-rl;font:800 13px Fraunces,serif;color:#F4EADB">O DRAMA DA DOUTRINA</span></div>
-        <div style="display:flex;flex-direction:column;gap:8px;padding-top:6px">
-          <span style="align-self:flex-start;background:#7FA38A;color:#1F1915;border-radius:999px;padding:4px 10px;font-weight:800;font-size:12px">Achei na sua biblioteca</span>
-          <h1 style="margin:0;font-family:Fraunces,serif;font-size:26px;line-height:1.1">O Drama da Doutrina</h1>
-          <span style="font-size:14px;font-weight:700;color:#D9CBB6">Kevin J. Vanhoozer · Vida Nova, 2016</span>
-          <span style="font-size:13px;font-weight:700;color:#C9B9A3">Lombada salva. Ela vira o desenho deste livro na estante do app.</span>
-        </div>
-      </div>
-      <div style="background:#2C241E;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px">
-        <span style="font-weight:800;font-size:15px">Onde ele mora?</span>
-        <div style="display:flex;gap:8px">
-          <span style="flex:1;text-align:center;background:#3A2F27;border-radius:12px;padding:10px 0;font-weight:800;font-size:14px">Estante B</span>
-          <span style="flex:1;text-align:center;background:#F2B35E;color:#1F1915;border-radius:12px;padding:10px 0;font-weight:800;font-size:14px">Prateleira 3</span>
-        </div>
-        <span style="font-size:13px;font-weight:700;color:#C9B9A3">Depois de “Somos Todos Teólogos”. Arraste na prateleira para trocar de posição.</span>
-        <div style="height:56px;background:#14100D;border-radius:8px;display:flex;align-items:flex-end;gap:2px;padding:0 8px;border-bottom:5px solid #2A211B">
-          <div style="width:12px;height:44px;background:#8E2F2A"></div><div style="width:16px;height:48px;background:#D9A43A"></div><div style="width:10px;height:40px;background:#23395B"></div><div style="width:18px;height:50px;background:#E9DFC8"></div>
-          <div style="width:16px;height:52px;border:2px dashed #F2B35E;border-radius:2px;box-sizing:border-box"></div>
-          <div style="width:14px;height:46px;background:#5B3A5E"></div><div style="width:12px;height:44px;background:#2F5A45"></div><div style="width:15px;height:50px;background:#C8642F"></div>
-        </div>
-      </div>
-      <button onClick="{{ next }}" style="margin-top:auto;height:54px;border-radius:16px;border:0;background:#F2B35E;color:#1F1915;font:800 16px Nunito,sans-serif;cursor:pointer">Guardar na estante</button>
-    </div>
-  </sc-if>
-
-  <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
-    <div class="scr" style="position:absolute;inset:0;background:#1F1915;padding:84px 20px 24px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:18px">
-      <div style="width:100%;height:300px;background:#14100D;border-radius:16px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:0;position:relative;overflow:hidden;box-shadow:inset 0 0 0 6px #0E0B09">
-        <div style="position:absolute;left:0;right:0;bottom:0;height:10px;background:#2A211B"></div>
-        <div style="display:flex;align-items:flex-end;gap:3px;margin-bottom:10px">
-          <div style="width:18px;height:120px;background:#8E2F2A"></div><div style="width:22px;height:136px;background:#D9A43A"></div><div style="width:16px;height:110px;background:#23395B"></div><div style="width:24px;height:140px;background:#E9DFC8"></div>
-          <div style="width:30px;height:150px;background:#2E6E73;border-radius:2px;animation:drop .7s cubic-bezier(.3,1.4,.5,1) both;box-shadow:0 0 18px rgba(242,179,94,.6)"></div>
-          <div style="width:20px;height:128px;background:#5B3A5E"></div><div style="width:18px;height:118px;background:#2F5A45"></div><div style="width:22px;height:138px;background:#C8642F"></div>
-        </div>
-        <div style="position:absolute;top:28px;right:28px;background:#F2B35E;color:#1F1915;border-radius:999px;padding:6px 12px;font-weight:800;font-size:16px;animation:pop .5s .6s both">+10</div>
-      </div>
-      <h1 style="margin:0;font-family:Fraunces,serif;font-size:28px;text-align:center">Encaixado!</h1>
-      <p style="margin:0;text-align:center;font-size:15px;line-height:1.45;color:#D9CBB6">Estante B · Prateleira 3 está com 18 de 24 livros no lugar. Faltam 6 para ganhar o carimbo de prateleira arrumada.</p>
-      <div style="width:100%;height:10px;background:#3A2F27;border-radius:10px;overflow:hidden"><div style="width:75%;height:100%;background:#7FA38A"></div></div>
-      <div style="display:flex;gap:12px;width:100%;margin-top:auto">
-        <button onClick="{{ restart }}" style="flex:1;height:54px;border-radius:16px;border:0;background:#F2B35E;color:#1F1915;font:800 15px Nunito,sans-serif;cursor:pointer">Próxima lombada</button>
-        <a href="Main.dc.html" style="flex:1;height:54px;border-radius:16px;border:1.5px solid #43372D;color:#F4EADB;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;text-decoration:none">Ver estante</a>
-      </div>
-    </div>
-  </sc-if>
+  <div style="flex:1"></div>
+  <div style="padding:10px 14px 10px;flex:none">
+    <a href="Main.dc.html" style="min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;font:800 15px Nunito,sans-serif;text-decoration:none;cursor:pointer;background:#F4B860;color:#1A1410">Guardar 18 na Estante C · Prateleira 2 <span style="display:flex;align-items:center;gap:3px;background:rgba(26,20,16,.14);border-radius:999px;padding:3px 8px;font-size:12px">+180<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19c3-5 6-8 10-10"/></svg></span></a>
+  </div>
+  <div style="display:flex;justify-content:center;gap:6px;padding:0 12px 18px;flex:none"><a href="Scan.dc.html" style="min-height:44px;display:flex;align-items:center;padding:0 13px;border-radius:999px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;background:#F4B860;color:#1A1410">Prateleira</a><a href="Ajustar.dc.html" style="min-height:44px;display:flex;align-items:center;padding:0 13px;border-radius:999px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;background:transparent;color:#CDBBA4">Lombada</a><a href="Codigo.dc.html" style="min-height:44px;display:flex;align-items:center;padding:0 13px;border-radius:999px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;background:transparent;color:#CDBBA4">Código</a><a href="Capa.dc.html" style="min-height:44px;display:flex;align-items:center;padding:0 13px;border-radius:999px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;background:transparent;color:#CDBBA4">Capa de gibi</a></div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
-  constructor(p){ super(p); this.state = { step: 0 }; }
+  constructor(p){ super(p); this.state = { sel: 10 }; }
   renderVals() {
-    const st = this.state.step;
-    const C = ['#8E2F2A','#2F5A45','#23395B','#D9A43A','#E9DFC8','#5B3A5E','#C8642F','#6C9AC0'];
-    const bg = Array.from({ length: 22 }, (_, i) => `width:${12 + (i * 7) % 14}px;height:${300 + (i * 37) % 160}px;background:${C[i % C.length]};flex:none`);
-    const dots = [0,1,2,3].map(i => ({ style: `flex:1;height:4px;border-radius:4px;background:${i <= st ? '#F2B35E' : 'rgba(244,234,219,.25)'}` }));
-    return { s0: st === 0, s1: st === 1, s2: st === 2, s3: st === 3, bg, dots,
-      next: () => this.setState({ step: Math.min(3, st + 1) }),
-      back: () => this.setState({ step: 0 }),
-      restart: () => this.setState({ step: 0 }) };
+    const R = {"W":1226,"items":[["exegese",0,61,1.0,"Introdução à Exegese Bíblica","Michael J. Gorman","#5b5260","#F6ECDD"],["comoler",61,43,0.972,"Como Ler Teologia","Karin Spiecker Stetina","#825c64","#F6ECDD"],["discipulado",104,90,0.96,"Reformando o Discipulado","Jean Francesco","#a25650","#F6ECDD"],["manualexegese",194,50,0.948,"Manual de Exegese Bíblica","Douglas Stuart e Gordon D. Fee","#5b5d5a","#F6ECDD"],["teopratica",244,23,0.857,"Fundamentos da Teologia Prática","Júlio Zabatiero","#efcf7f","#1A1410"],["pastoral",267,48,0.945,"Pastoral a Caminho","Jorge Henrique Barro","#bdbd9a","#1A1410"],["somostodos",315,80,0.983,"Somos Todos Teólogos","R. C. Sproul","#d4c082","#1A1410"],["pilares",395,36,0.825,"Pilares da Fé","Franklin Ferreira","#dca07a","#1A1410"],["biblia60",431,35,0.833,"A Bíblia em 60 Minutos","","#8dbfb5","#1A1410"],["grego",466,36,0.909,"Fundamentos do Grego Bíblico","William D. Mounce","#414a48","#F6ECDD"],["drama",502,58,0.897,"O Drama da Doutrina","Kevin J. Vanhoozer","#9d9e77","#1A1410"],["kaine",560,69,0.769,"Η Καινή Διαθήκη","Novo Testamento grego","#3a4560","#F6ECDD"],["trindade",629,38,0.815,"A Trindade, as Escrituras e a Função do Teólogo","Kevin J. Vanhoozer","#7f4d34","#F6ECDD"],["reinke",667,33,0.907,"Um Guia Cristão para Leitura de Livros","Tony Reinke","#dfdbd2","#1A1410"],["defesa",700,90,0.9,"Manual de Defesa da Fé","Peter Kreeft e Ronald K. Tacelli","#ccba8f","#1A1410"],["concordancia",790,73,0.841,"Concordância Bíblica","","#504231","#F6ECDD"],["dicionario",863,54,0.842,"Dicionário Bíblico Ilustrado","","#5e5650","#F6ECDD"],["vos1",917,53,0.904,"Reformed Dogmatics 1 · Theology Proper","Geerhardus Vos","#554d49","#F6ECDD"],["vos2",970,51,0.904,"Reformed Dogmatics 2 · Anthropology","Geerhardus Vos","#524b47","#F6ECDD"],["vos3",1021,53,0.91,"Reformed Dogmatics 3 · Christology","Geerhardus Vos","#564c49","#F6ECDD"],["vos4",1074,58,0.913,"Reformed Dogmatics 4 · Soteriology","Geerhardus Vos","#605c57","#F6ECDD"],["vos5",1132,94,0.925,"Reformed Dogmatics 5 · Ecclesiology","Geerhardus Vos","#524e49","#F6ECDD"]]}, Q = [["exegese","20.4,59.2 36.2,60.2 39.4,234.3 21.7,234.9",false],["comoler","38.8,65.0 49.7,65.0 53.4,234.9 41.8,235.1",false],["discipulado","50.7,67.1 74.3,67.5 77.4,234.9 53.9,235.4",false],["manualexegese","75.5,70.2 89.0,70.2 106.6,234.9 94.0,235.4",false],["teopratica","92.9,86.0 98.5,86.0 115.1,234.9 109.9,235.1",true],["pastoral","97.9,70.8 110.3,70.8 128.4,234.9 115.7,235.4",false],["somostodos","110.3,63.8 132.0,63.8 150.0,233.8 128.8,235.9",false],["pilares","134.8,91.1 142.1,91.1 161.6,234.3 152.5,234.3",false],["biblia60","142.3,89.7 149.2,89.7 170.5,233.8 161.6,234.3",false],["grego","145.7,77.1 155.2,77.3 179.0,234.3 170.5,234.3",false],["drama","156.6,78.7 170.5,78.4 193.8,233.3 179.2,234.3",false],["kaine","174.9,100.8 188.5,100.6 209.6,232.8 194.3,234.9",true],["trindade","188.6,93.9 196.3,93.9 218.7,234.9 209.7,234.9",false],["reinke","194.9,78.4 202.9,78.4 227.3,235.1 219.0,235.4",false],["defesa","210.8,79.2 232.4,78.1 255.6,233.8 233.2,235.1",false],["concordancia","236.7,89.4 251.4,89.4 275.5,234.9 256.7,234.9",true],["dicionario","252.5,89.4 265.1,89.4 287.8,234.9 275.5,234.9",true],["vos1","263.0,79.2 276.8,79.2 300.5,235.4 288.4,235.4",false],["vos2","277.0,79.2 288.6,79.2 314.8,235.4 301.1,235.4",false],["vos3","288.6,78.1 303.6,78.1 325.8,235.4 314.8,235.4",false],["vos4","323.4,76.0 338.9,76.0 347.7,235.4 334.3,235.4",false],["vos5","348.5,73.5 373.3,73.5 374.7,235.4 351.9,235.4",false]], sel = this.state.sel, H = 112;
+    const hl = 'position:absolute;inset:0;background:rgba(255,215,154,.5);transition:clip-path .25s ease;clip-path:polygon(' + Q[sel][1].split(' ').map(p => p.split(',').map(v => v + 'px').join(' ')).join(',') + ')';
+    const thumbs = R.items.map((it, i) => { const h = Math.round(H * it[3]), sc = h / 640, w = Math.round(it[2] * sc), on = i === sel, rv = Q[i][2];
+      return { full: it[4], cls: 'sp sv' + (on ? ' on' : ''), pick: () => this.setState({ sel: i }),
+        style: `width:${w}px;height:${h}px;background-size:${(R.W * sc).toFixed(1)}px ${h}px;background-position:-${(it[1] * sc).toFixed(1)}px 0;opacity:${rv && !on ? .55 : 1};outline:${rv ? '1.5px dashed #F4B860' : 'none'};outline-offset:1px` }; });
+    const it = R.items[sel], rv = Q[sel][2];
+    const b = 'display:flex;align-items:center;min-height:24px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:800;';
+    return { hl, thumbs, title: it[4], sub: rv ? 'Lombada sem autor legível. Confirme ou leia o código de barras.' : (it[5] || 'Autor não aparece na lombada') + ' · bate com o seu Libib',
+      pos: (sel + 1) + 'º da esquerda', badge: b + (rv ? 'background:#F1D9A8;color:#5A3A08' : 'background:#CFE5D5;color:#1F4630'), badgeText: rv ? 'Conferir' : 'Reconhecido pelo Claude' };
   }
 }
 </script>

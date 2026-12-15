@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Folium · Ajustar lombada</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&amp;family=Nunito:wght@500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F4B860}a:hover{color:#FFD79A}
+.sv{background-image:url(/_blob/a7ffb6225b6947322117ca8418797d28)}
+.ss{background-image:url(/_blob/e617bc63d5514b2b39c89fd29cd6cf3b)}
+.sc{background-image:url(/_blob/7565c14dd47069a245a3cbe94a22a3e4)}
+.adj{background-image:url(/_blob/409436f5f5ac6d68ccac3582e41b22f1)}
+.sp{border:0;padding:0;margin:0;flex:none;background-repeat:no-repeat;border-radius:2px 2px 1px 1px;box-shadow:inset 2px 0 2px rgba(255,255,255,.14),inset -3px 0 5px rgba(0,0,0,.5),1px 0 0 rgba(0,0,0,.55);transition:transform .2s cubic-bezier(.2,.9,.3,1.3)}
+button.sp{cursor:pointer}
+button.sp:hover{transform:translateY(-4px)}
+.sp.on{transform:translateY(-14px) rotate(-1.5deg);box-shadow:0 0 0 2px #F4B860,0 0 18px 4px rgba(244,184,96,.65);z-index:2;animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 2px #F4B860,0 0 14px 2px rgba(244,184,96,.5)}50%{box-shadow:0 0 0 2px #FFD79A,0 0 24px 7px rgba(244,184,96,.8)}}
+@keyframes rise{from{transform:translateY(36px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes steam{0%{transform:translateY(4px);opacity:0}40%{opacity:.7}100%{transform:translateY(-10px);opacity:0}}
+@keyframes twinkle{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes sweep{0%{transform:translateY(0)}100%{transform:translateY(190px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes stamp{0%{transform:scale(1.8) rotate(-18deg);opacity:0}60%{transform:scale(.94) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+.sheet{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
+.noscroll::-webkit-scrollbar{display:none}.noscroll{scrollbar-width:none}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#1A1410;color:#F6ECDD;font-family:Nunito,system-ui,sans-serif;position:relative;overflow:hidden;display:flex;flex-direction:column;background:#0D0A08">
+  <div style="display:flex;align-items:center;gap:10px;padding:12px 12px 8px;flex:none">
+    <a href="Main.dc.html" aria-label="Fechar" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#F6ECDD;border-radius:14px;background:#261E18"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0"><h1 style="margin:0;font-family:Fraunces,serif;font-weight:700;font-size:19px;line-height:1.15">Uma lombada</h1><span style="font-size:12.500px;font-weight:700;color:#CDBBA4">Os cantos já vêm marcados. Arraste se precisar.</span></div>
+  </div>
+  <div style="display:flex;gap:14px;justify-content:center;align-items:flex-start;padding:6px 14px 0;flex:none">
+    <div style="position:relative;width:280px;height:340px;flex:none;border-radius:10px;overflow:hidden">
+      <div class="adj" role="img" aria-label="Foto do livro O Drama da Doutrina na prateleira" style="width:280px;height:340px;background-size:280px 340px"></div>
+      <svg viewBox="0 0 280 340" width="280" height="340" style="position:absolute;inset:0" aria-hidden="true"><path d="M0 0h280v340H0z M101.0,41.2 L126.0,40.8 L167.8,318.8 L141.6,320.6 z" fill="rgba(13,10,8,.62)" fill-rule="evenodd"/><polygon points="101.0,41.2 126.0,40.8 167.8,318.8 141.6,320.6" fill="none" stroke="#F4B860" stroke-width="2"/></svg>
+      <span style="position:absolute;left:92.0px;top:32.2px;width:18px;height:18px;border-radius:50%;background:#F6ECDD;border:3px solid #F4B860;box-sizing:border-box;box-shadow:0 2px 6px rgba(0,0,0,.6)"></span><span style="position:absolute;left:117.0px;top:31.799999999999997px;width:18px;height:18px;border-radius:50%;background:#F6ECDD;border:3px solid #F4B860;box-sizing:border-box;box-shadow:0 2px 6px rgba(0,0,0,.6)"></span><span style="position:absolute;left:158.8px;top:309.8px;width:18px;height:18px;border-radius:50%;background:#F6ECDD;border:3px solid #F4B860;box-sizing:border-box;box-shadow:0 2px 6px rgba(0,0,0,.6)"></span><span style="position:absolute;left:132.6px;top:311.6px;width:18px;height:18px;border-radius:50%;background:#F6ECDD;border:3px solid #F4B860;box-sizing:border-box;box-shadow:0 2px 6px rgba(0,0,0,.6)"></span>
+      <span class="adj" aria-hidden="true" style="position:absolute;left:6px;top:8px;width:84px;height:84px;border-radius:50%;border:3px solid #F6ECDD;box-sizing:border-box;box-shadow:0 8px 20px rgba(0,0,0,.6);background-size:840px 1020px;background-position:-264px -85px"></span>
+      <span aria-hidden="true" style="position:absolute;left:48px;top:50px;width:12px;height:12px;border-top:2px solid #F4B860;border-left:2px solid #F4B860;box-sizing:border-box"></span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:4px">
+      <span style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#CDBBA4">Resultado</span>
+      <span class="sp sv" role="img" aria-label="Lombada de O Drama da Doutrina" style="display:block;width:27px;height:300px;background-size:574.7px 300px;background-position:-235.3px 0;"></span>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;justify-content:center;padding:14px 16px 0;flex:none">
+    <span style="display:flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;background:#261E18;border:1px solid #F4B860;font-size:12.500px;font-weight:800"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F4B860" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Endireitada</span>
+    <span style="display:flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;background:#261E18;border:1px solid #F4B860;font-size:12.500px;font-weight:800"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F4B860" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/></svg>Luz e reflexo corrigidos</span>
+  </div>
+  <div style="margin:14px 14px 0;background:#F6ECDD;color:#1A1410;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:5px;flex:none">
+    <span style="display:flex;align-items:center;align-self:flex-start;min-height:24px;padding:0 9px;border-radius:999px;font-size:11.500px;font-weight:800;background:#CFE5D5;color:#1F4630">Claude leu a lombada</span>
+    <span style="font-family:Fraunces,serif;font-weight:700;font-size:19px;line-height:1.15">O Drama da Doutrina</span>
+    <span style="font-size:13px;font-weight:700;color:#5C4E42">Kevin J. Vanhoozer · Vida Nova · já estava no seu Libib</span>
+  </div>
+  <button style="margin:10px 14px 0;min-height:56px;flex:none;display:flex;align-items:center;gap:12px;padding:0 14px;background:#261E18;border:1px solid #3F3229;border-radius:16px;color:#F6ECDD;font-family:Nunito,sans-serif;cursor:pointer;text-align:left">
+    <span style="color:#F4B860;display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+    <span style="flex:1;display:flex;flex-direction:column"><span style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#CDBBA4">Vai para</span><span style="font-size:14px;font-weight:800">Estante C · Prateleira 2 · 11º da esquerda</span></span>
+    <span style="font-size:13px;font-weight:800;color:#F4B860">Trocar</span>
+  </button>
+  <div style="flex:1"></div>
+  <div style="display:flex;gap:10px;padding:10px 14px;flex:none">
+    <button style="min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;font:800 15px Nunito,sans-serif;text-decoration:none;cursor:pointer;flex:none;padding:0 18px;background:transparent;border:1.500px solid #6B5646;color:#F6ECDD">Refazer</button>
+    <a href="Main.dc.html" style="min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;font:800 15px Nunito,sans-serif;text-decoration:none;cursor:pointer;flex:1;background:#F4B860;color:#1A1410">Usar lombada <span style="display:flex;align-items:center;gap:3px;background:rgba(26,20,16,.14);border-radius:999px;padding:3px 8px;font-size:12px">+10<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19c3-5 6-8 10-10"/></svg></span></a>
+  </div>
+  <div style="display:flex;justify-content:center;gap:6px;padding:0 12px 18px;flex:none"><a href="Scan.dc.html" style="min-height:44px;display:flex;align-items:center;padding:0 13px;border-radius:999px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;background:transparent;color:#CDBBA4">Prateleira</a><a href="Ajustar.dc.html" style="min-height:44px;display:flex;align-items:center;padding:0 13px;border-radius:999px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;background:#F4B860;color:#1A1410">Lombada</a><a href="Codigo.dc.html" style="min-height:44px;display:flex;align-items:center;padding:0 13px;border-radius:999px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;background:transparent;color:#CDBBA4">Código</a><a href="Capa.dc.html" style="min-height:44px;display:flex;align-items:center;padding:0 13px;border-radius:999px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;background:transparent;color:#CDBBA4">Capa de gibi</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
