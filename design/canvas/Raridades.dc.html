@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Folium · Gabinete de raridades</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&amp;family=Nunito:wght@500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F4B860}a:hover{color:#FFD79A}
+.sv{background-image:url(/_blob/a7ffb6225b6947322117ca8418797d28)}
+.ss{background-image:url(/_blob/e617bc63d5514b2b39c89fd29cd6cf3b)}
+.sc{background-image:url(/_blob/7565c14dd47069a245a3cbe94a22a3e4)}
+.adj{background-image:url(/_blob/409436f5f5ac6d68ccac3582e41b22f1)}
+.sp{border:0;padding:0;margin:0;flex:none;background-repeat:no-repeat;border-radius:2px 2px 1px 1px;box-shadow:inset 2px 0 2px rgba(255,255,255,.14),inset -3px 0 5px rgba(0,0,0,.5),1px 0 0 rgba(0,0,0,.55);transition:transform .2s cubic-bezier(.2,.9,.3,1.3)}
+button.sp{cursor:pointer}
+button.sp:hover{transform:translateY(-4px)}
+.sp.on{transform:translateY(-14px) rotate(-1.5deg);box-shadow:0 0 0 2px #F4B860,0 0 18px 4px rgba(244,184,96,.65);z-index:2;animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 2px #F4B860,0 0 14px 2px rgba(244,184,96,.5)}50%{box-shadow:0 0 0 2px #FFD79A,0 0 24px 7px rgba(244,184,96,.8)}}
+@keyframes rise{from{transform:translateY(36px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes steam{0%{transform:translateY(4px);opacity:0}40%{opacity:.7}100%{transform:translateY(-10px);opacity:0}}
+@keyframes twinkle{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes sweep{0%{transform:translateY(0)}100%{transform:translateY(190px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes stamp{0%{transform:scale(1.8) rotate(-18deg);opacity:0}60%{transform:scale(.94) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+.sheet{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
+.noscroll::-webkit-scrollbar{display:none}.noscroll{scrollbar-width:none}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#1A1410;color:#F6ECDD;font-family:Nunito,system-ui,sans-serif;position:relative;overflow:hidden;display:flex;flex-direction:column">
+  <div style="padding:18px 18px 0;display:flex;flex-direction:column;gap:12px;flex:none">
+    <div style="display:flex;flex-direction:column;gap:1px">
+      <span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#CDBBA4;font-weight:800">Coleções</span>
+      <h1 style="margin:0;font-family:Fraunces,serif;font-weight:700;font-size:26px;line-height:1.1">Gabinete de raridades</h1>
+    </div>
+    <div class="noscroll" style="display:flex;gap:6px;overflow-x:auto"><button style="min-height:44px;padding:0 14px;border-radius:999px;border:0;font:800 13px Nunito,sans-serif;cursor:pointer;white-space:nowrap;background:#F6ECDD;color:#1A1410">Anglicanismo</button><button style="min-height:44px;padding:0 14px;border-radius:999px;border:0;font:800 13px Nunito,sans-serif;cursor:pointer;white-space:nowrap;background:#261E18;color:#CDBBA4">Robinson Cavalcanti · 14</button><button style="min-height:44px;padding:0 14px;border-radius:999px;border:0;font:800 13px Nunito,sans-serif;cursor:pointer;white-space:nowrap;background:#261E18;color:#CDBBA4">Nova coleção</button></div>
+  </div>
+  <div style="margin:12px 14px 0;flex:none;background:#14231D;border-radius:14px;border:3px solid #B8935A;box-shadow:inset 0 0 0 1px #6E5530,0 10px 24px rgba(0,0,0,.5);position:relative;overflow:hidden">
+    <div aria-hidden="true" style="position:absolute;left:50%;top:-70px;margin-left:-150px;width:300px;height:200px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,215,154,.34),rgba(255,215,154,0))"></div>
+    <div aria-hidden="true" style="width:90px;height:7px;border-radius:0 0 6px 6px;background:#B8935A;margin:0 auto"></div>
+    <div class="noscroll" style="height:196px;display:flex;align-items:flex-end;gap:1px;padding:0 12px;overflow-x:auto;position:relative">
+      <sc-for list="{{ books }}" as="b" hint-placeholder-count="20">
+        <button onClick="{{ b.pick }}" class="{{ b.cls }}" style="{{ b.style }}" aria-label="{{ b.full }}"></button>
+      </sc-for>
+    </div>
+    <div aria-hidden="true" style="height:10px;background:#0C1612;border-top:1px solid #2C4A3D"></div>
+  </div>
+  <div style="margin:12px 14px 0;flex:1;min-height:0;background:#F6ECDD;color:#1A1410;border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;overflow:hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <span style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#7A4E12"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Estante B · Prateleira 2</span>
+      <span style="display:flex;gap:2px;color:#B8860B" role="img" aria-label="Raridade 3 de 3"><svg width="15" height="15" viewBox="0 0 24 24" fill="#B8860B" stroke="#B8860B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#B8860B" stroke="#B8860B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="#B8860B" stroke="#B8860B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></span>
+    </div>
+    <span style="font-family:Fraunces,serif;font-weight:700;font-size:20px;line-height:1.15">{{ title }}</span>
+    <span style="font-size:13px;font-weight:700;color:#5C4E42;margin-top:-4px">{{ author }}</span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px"><span style="display:flex;align-items:center;min-height:30px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:800;background:#1A1410;color:#F6ECDD">Fora de catálogo</span><span style="display:flex;align-items:center;min-height:30px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:800;border:1.500px solid #BBA890;color:#5C4E42">Tiragem pequena</span><span style="display:flex;align-items:center;min-height:30px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:800;border:1.500px solid #BBA890;color:#5C4E42">Autografado</span><span style="display:flex;align-items:center;min-height:30px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:800;border:1.500px solid #BBA890;color:#5C4E42">Edição diocesana</span></div>
+    <label style="display:flex;flex-direction:column;gap:5px;margin-top:4px;flex:1;min-height:0">
+      <span style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7A4E12">Por que é raro</span>
+      <textarea placeholder="[Conte aqui a história deste exemplar: de onde veio, por que quase não se acha, o que ele significa para vocês]" style="flex:1;min-height:60px;resize:none;border:1.500px dashed #BBA890;border-radius:14px;background:transparent;padding:10px 12px;font:700 13.500px/1.4 Nunito,sans-serif;color:#1A1410"></textarea>
+    </label>
+    <button style="min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;border:0;background:#1A1410;color:#F6ECDD;font:800 14px Nunito,sans-serif;cursor:pointer;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#F4B860" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/></svg>Pedir um rascunho ao Claude</button>
+  </div>
+  <div style="height:12px;flex:none"></div>
+  <nav style="height:84px;flex:none;display:flex;align-items:center;justify-content:space-around;padding:0 8px 8px;background:#15100D;border-top:1px solid #2C231D"><a href="Main.dc.html" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:800;color:#CDBBA4;text-decoration:none;min-width:56px;min-height:48px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 6l3-1 3 14-3 1z"/></svg>Estante</a><a href="Raridades.dc.html" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:800;color:#F4B860;text-decoration:none;min-width:56px;min-height:48px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Coleções</a><a href="Scan.dc.html" aria-label="Cadastrar livro" style="width:62px;height:62px;border-radius:22px;background:#F4B860;display:flex;align-items:center;justify-content:center;margin-top:-28px;box-shadow:0 8px 20px rgba(0,0,0,.5),0 0 0 5px #15100D"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1A1410" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="10" y="7" width="4" height="10" rx="1"/></svg></a><a href="Gibis.dc.html" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:800;color:#CDBBA4;text-decoration:none;min-width:56px;min-height:48px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><path d="M17 14v6M14 17h6"/></svg>Gibis</a><a href="Casa.dc.html" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:800;color:#CDBBA4;text-decoration:none;min-width:56px;min-height:48px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20c0-6 4-6 7-8s3-5 7-8"/><circle cx="5" cy="20" r="1.6"/><circle cx="19" cy="4" r="1.6"/></svg>Jornada</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: 13 }; }
+  renderVals() {
+    const R = {"W":875,"items":[["anglicanismo",0,51,0.932,"Anglicanismo","Cristiany Morais de Queiroz","#e9dec8","#1A1410"],["ito",51,55,0.997,"João Yasoji Ito + História da Paróquia de São João","Carmen Kawano","#e6e4db","#1A1410"],["militante",106,60,0.96,"A Igreja Militante","N. Duval da Silva","#c39d60","#1A1410"],["desafios",166,34,0.905,"Os Desafios da Igreja Anglicana na Atualidade","Gecionny Rodrigo Pinto de Souza","#61a1d8","#1A1410"],["identities",200,34,0.946,"Anglican Identities","Rowan Williams","#e8e6e2","#1A1410"],["simply",234,31,0.942,"Simply Anglican","Winfield Bevins","#eadec9","#1A1410"],["ourcommon",265,31,1.0,"Our Common Prayer","Winfield Bevins","#4a4a4f","#F6ECDD"],["knowing",296,32,0.995,"Knowing Anglicanism","Arnold W. Klukas","#964a4b","#F6ECDD"],["howto",328,43,0.937,"How to Use the Book of Common Prayer","Samuel L. Bray e Drew N. Keane","#3e4862","#F6ECDD"],["moral",371,59,0.868,"The Anglican Moral Choice","Paul Elmen (org.)","#385f8d","#F6ECDD"],["homenagem",430,45,0.924,"Robinson Cavalcanti · Estudos em Homenagem","Maurício Amazonas (org.)","#474244","#F6ECDD"],["professamos",475,39,0.932,"A Fé que Professamos","Pike e Pittenger","#e2c28f","#1A1410"],["politica",514,28,0.927,"Política, Religião e Sociedade","Fernando Coêlho Costa","#3d5c69","#F6ECDD"],["coronelismo",542,39,0.921,"As Origens do Coronelismo","Robinson Cavalcanti","#c5ba99","#1A1410"],["trincheiras",581,27,0.898,"Reforçando as Trincheiras","Robinson Cavalcanti","#6b5e52","#F6ECDD"],["utopia",608,27,0.892,"A Utopia Possível","Robinson Cavalcanti","#b9b1a6","#1A1410"],["chato",635,32,0.902,"Cristão, Esse Chato","Robinson Cavalcanti","#b6c09d","#1A1410"],["libertacao",667,29,0.893,"Libertação e Sexualidade","Robinson Cavalcanti","#c8c0b2","#1A1410"],["bencao",696,38,0.886,"Uma Bênção Chamada Sexo","Robinson Cavalcanti","#d9c6bc","#1A1410"],["paismundo",734,31,0.885,"A Igreja, o País e o Mundo","Robinson Cavalcanti","#5a545d","#F6ECDD"],["verdadeiro",765,31,0.889,"Cristianismo Verdadeiro","William Wilberforce","#b6b1c3","#1A1410"],["cristpol",796,41,0.874,"Cristianismo & Política","Robinson Cavalcanti","#ccbb9a","#1A1410"],["lugar",837,22,0.866,"Igreja, um Lugar de Transformação e Liberdade","Robinson Cavalcanti","#575553","#F6ECDD"],["universidade",859,16,0.771,"Cristo na Universidade Brasileira?","Robinson Cavalcanti","#b9a686","#1A1410"]]}, sel = this.state.sel, H = 178;
+    const books = R.items.map((it, i) => { const h = Math.round(H * it[3]), sc = h / 640, w = Math.round(it[2] * sc), on = i === sel;
+      return { full: it[4] + ', ' + it[5], cls: 'sp sc' + (on ? ' on' : ''), pick: () => this.setState({ sel: i }),
+        style: `width:${w}px;height:${h}px;background-size:${(R.W * sc).toFixed(1)}px ${h}px;background-position:-${(it[1] * sc).toFixed(1)}px 0` }; });
+    return { books, title: R.items[sel][4], author: R.items[sel][5] };
+  }
+}
+</script>
+</body>
+</html>

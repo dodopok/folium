@@ -1,0 +1,7 @@
+.DS_Store
+xcuserdata/
+DerivedData/
+build/
+*.xcuserstate
+# O acervo e as fotos da estante são pessoais e não entram no repositório.
+*.csv

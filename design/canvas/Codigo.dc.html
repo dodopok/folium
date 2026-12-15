@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Folium · Código de barras e ISBN</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&amp;family=Nunito:wght@500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F4B860}a:hover{color:#FFD79A}
+.sv{background-image:url(/_blob/a7ffb6225b6947322117ca8418797d28)}
+.ss{background-image:url(/_blob/e617bc63d5514b2b39c89fd29cd6cf3b)}
+.sc{background-image:url(/_blob/7565c14dd47069a245a3cbe94a22a3e4)}
+.adj{background-image:url(/_blob/409436f5f5ac6d68ccac3582e41b22f1)}
+.sp{border:0;padding:0;margin:0;flex:none;background-repeat:no-repeat;border-radius:2px 2px 1px 1px;box-shadow:inset 2px 0 2px rgba(255,255,255,.14),inset -3px 0 5px rgba(0,0,0,.5),1px 0 0 rgba(0,0,0,.55);transition:transform .2s cubic-bezier(.2,.9,.3,1.3)}
+button.sp{cursor:pointer}
+button.sp:hover{transform:translateY(-4px)}
+.sp.on{transform:translateY(-14px) rotate(-1.5deg);box-shadow:0 0 0 2px #F4B860,0 0 18px 4px rgba(244,184,96,.65);z-index:2;animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 2px #F4B860,0 0 14px 2px rgba(244,184,96,.5)}50%{box-shadow:0 0 0 2px #FFD79A,0 0 24px 7px rgba(244,184,96,.8)}}
+@keyframes rise{from{transform:translateY(36px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes steam{0%{transform:translateY(4px);opacity:0}40%{opacity:.7}100%{transform:translateY(-10px);opacity:0}}
+@keyframes twinkle{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes sweep{0%{transform:translateY(0)}100%{transform:translateY(190px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes stamp{0%{transform:scale(1.8) rotate(-18deg);opacity:0}60%{transform:scale(.94) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+.sheet{animation:rise .3s cubic-bezier(.2,.9,.3,1.2)}
+.noscroll::-webkit-scrollbar{display:none}.noscroll{scrollbar-width:none}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#1A1410;color:#F6ECDD;font-family:Nunito,system-ui,sans-serif;position:relative;overflow:hidden;display:flex;flex-direction:column;background:#0D0A08">
+  <div style="display:flex;align-items:center;gap:10px;padding:12px 12px 8px;flex:none">
+    <a href="Main.dc.html" aria-label="Fechar" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#F6ECDD;border-radius:14px;background:#261E18"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0"><h1 style="margin:0;font-family:Fraunces,serif;font-weight:700;font-size:19px;line-height:1.15">Código de barras</h1><span style="font-size:12.500px;font-weight:700;color:#CDBBA4">Aponte para o código atrás do livro.</span></div>
+  </div>
+  <div style="position:relative;height:300px;flex:none;background:#17110D;overflow:hidden;display:flex;align-items:center;justify-content:center">
+    <div aria-hidden="true" style="width:230px;height:330px;background:#F3EBDD;border-radius:4px;transform:rotate(-5deg) translateY(-34px);box-shadow:0 20px 40px rgba(0,0,0,.6);box-sizing:border-box;padding:26px 22px;display:flex;flex-direction:column;gap:9px">
+      <span style="display:block;height:5px;width:92%;border-radius:3px;background:#CFC3AE"></span><span style="display:block;height:5px;width:100%;border-radius:3px;background:#CFC3AE"></span><span style="display:block;height:5px;width:86%;border-radius:3px;background:#CFC3AE"></span><span style="display:block;height:5px;width:96%;border-radius:3px;background:#CFC3AE"></span><span style="display:block;height:5px;width:60%;border-radius:3px;background:#CFC3AE"></span><span style="height:6px"></span><span style="display:block;height:5px;width:98%;border-radius:3px;background:#CFC3AE"></span><span style="display:block;height:5px;width:90%;border-radius:3px;background:#CFC3AE"></span><span style="display:block;height:5px;width:74%;border-radius:3px;background:#CFC3AE"></span>
+    </div>
+    <div style="position:absolute;left:92px;top:176px;width:206px;height:96px;transform:rotate(-5deg)">
+      <span aria-hidden="true" style="position:absolute;width:22px;height:22px;color:#F4B860;left:0;top:0;border-top:3px solid;border-left:3px solid;border-radius:8px 0 0 0"></span><span aria-hidden="true" style="position:absolute;width:22px;height:22px;color:#F4B860;right:0;top:0;border-top:3px solid;border-right:3px solid;border-radius:0 8px 0 0"></span><span aria-hidden="true" style="position:absolute;width:22px;height:22px;color:#F4B860;left:0;bottom:0;border-bottom:3px solid;border-left:3px solid;border-radius:0 0 0 8px"></span><span aria-hidden="true" style="position:absolute;width:22px;height:22px;color:#F4B860;right:0;bottom:0;border-bottom:3px solid;border-right:3px solid;border-radius:0 0 8px 0"></span>
+      <div role="img" aria-label="Código de barras do livro" style="position:absolute;inset:12px 16px;background:#FFFFFF;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px">
+        <span style="display:block;width:150px;height:44px;background:repeating-linear-gradient(90deg,#1A1410 0 2px,transparent 2px 3px,#1A1410 3px 4px,transparent 4px 7px,#1A1410 7px 10px,transparent 10px 12px,#1A1410 12px 13px,transparent 13px 15px)"></span>
+        <span style="font:800 10px ui-monospace,Menlo,monospace;color:#1A1410;letter-spacing:.12em">9 786558 380764</span>
+      </div>
+    </div>
+    <span style="position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;background:#22332A;color:#BFE3C9;font-size:12.500px;font-weight:800;white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>ISBN lido · 978-65-5838-076-4</span>
+    <span style="position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:#F4B860;color:#1A1410;font-size:13px;font-weight:800;animation:pulse 1.800s ease-in-out infinite"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>7 seguidos</span>
+  </div>
+  <div style="margin:14px 14px 0;background:#F6ECDD;color:#1A1410;border-radius:22px;padding:14px;display:flex;gap:14px;flex:none">
+    <div role="img" aria-label="Capa de Good Omens" style="width:92px;height:136px;flex:none;box-sizing:border-box;background:#F3F0EA;color:#B3202B;border-radius:3px 6px 6px 3px;padding:9px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 5px 0 0 rgba(0,0,0,.22),inset 6px 0 0 rgba(255,255,255,.12),0 10px 22px rgba(0,0,0,.45);box-shadow:inset 5px 0 0 rgba(0,0,0,.1),0 8px 16px rgba(0,0,0,.25);"><span style="font-family:Fraunces,serif;font-weight:700;font-size:17px;line-height:1.12;text-wrap:balance">Good Omens</span><span style="font-size:8px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.85">Pratchett e Gaiman</span></div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:4px;min-width:0">
+      <span style="display:flex;align-items:center;align-self:flex-start;min-height:24px;padding:0 9px;border-radius:999px;font-size:11.500px;font-weight:800;background:#CFE5D5;color:#1F4630">Capa e dados encontrados</span>
+      <span style="font-family:Fraunces,serif;font-weight:700;font-size:18px;line-height:1.15">Good Omens: Belas Maldições</span>
+      <span style="font-size:13px;font-weight:700;color:#5C4E42">Terry Pratchett e Neil Gaiman</span>
+      <span style="font-size:12.500px;font-weight:700;color:#5C4E42">Bertrand Brasil · 2022 · 490 páginas</span>
+      <span style="font-size:12px;font-weight:800;color:#7A4E12;margin-top:2px">No Libib o autor estava como “Grupo Record”. Corrigido.</span>
+    </div>
+  </div>
+  <label style="margin:12px 14px 0;display:flex;align-items:center;gap:10px;background:#261E18;border:1px solid #3F3229;border-radius:16px;padding:0 14px;height:48px;flex:none">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CDBBA4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6v12M7 6v12M10 6v12M14 6v12M17 6v12M20 6v12"/></svg>
+    <input placeholder="Ou digite o ISBN" inputmode="numeric" aria-label="Digitar ISBN" style="flex:1;min-width:0;background:transparent;border:0;outline:0;color:#F6ECDD;font:700 15px Nunito,sans-serif">
+  </label>
+  <div style="flex:1"></div>
+  <div style="display:flex;gap:10px;padding:10px 14px;flex:none">
+    <button style="min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;font:800 15px Nunito,sans-serif;text-decoration:none;cursor:pointer;flex:none;padding:0 16px;background:transparent;border:1.500px solid #6B5646;color:#F6ECDD">Guardar e seguir</button>
+    <a href="Ajustar.dc.html" style="min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;font:800 15px Nunito,sans-serif;text-decoration:none;cursor:pointer;flex:1;background:#F4B860;color:#1A1410">Fotografar a lombada</a>
+  </div>
+  <div style="display:flex;justify-content:center;gap:6px;padding:0 12px 18px;flex:none"><a href="Scan.dc.html" style="min-height:44px;display:flex;align-items:center;padding:0 13px;border-radius:999px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;background:transparent;color:#CDBBA4">Prateleira</a><a href="Ajustar.dc.html" style="min-height:44px;display:flex;align-items:center;padding:0 13px;border-radius:999px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;background:transparent;color:#CDBBA4">Lombada</a><a href="Codigo.dc.html" style="min-height:44px;display:flex;align-items:center;padding:0 13px;border-radius:999px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;background:#F4B860;color:#1A1410">Código</a><a href="Capa.dc.html" style="min-height:44px;display:flex;align-items:center;padding:0 13px;border-radius:999px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;background:transparent;color:#CDBBA4">Capa de gibi</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
