@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Folium · Ficha do livro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&amp;family=Nunito:wght@500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#8A5A1E}a:hover{color:#5E3C12}
+@keyframes ping{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.2);opacity:0}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F4EADB;color:#1F1915;font-family:Nunito,system-ui,sans-serif;padding:16px 20px 24px;display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <a href="Main.dc.html" aria-label="Voltar" style="width:44px;height:44px;border-radius:50%;background:#E6D9C3;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F1915" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <span style="font-size:12px;font-weight:800;color:#5C4E42">Adicionado em 20 jan 2025</span>
+  </div>
+
+  <div style="display:flex;gap:16px">
+    <div style="display:flex;gap:4px;align-items:flex-end">
+      <div style="width:24px;height:170px;background:#2E6E73;border-radius:2px;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)"></div>
+      <div style="width:116px;height:170px;background:#2E6E73;border-radius:3px 8px 8px 3px;display:flex;flex-direction:column;justify-content:space-between;padding:14px 12px;box-sizing:border-box;color:#F4EADB;box-shadow:0 12px 24px rgba(31,25,21,.25)">
+        <span style="font:700 15px Fraunces,serif;line-height:1.1">O Drama da Doutrina</span>
+        <span style="font-size:10px;font-weight:800;opacity:.85">VANHOOZER</span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+      <h1 style="margin:0;font-family:Fraunces,serif;font-size:24px;line-height:1.1">O Drama da Doutrina</h1>
+      <span style="font-size:13px;font-weight:700;color:#5C4E42">Uma abordagem canônico-linguística da teologia cristã</span>
+      <span style="font-size:14px;font-weight:800">Kevin J. Vanhoozer</span>
+      <span style="font-size:12px;font-weight:700;color:#5C4E42">Vida Nova · 2016</span>
+    </div>
+  </div>
+
+  <div style="background:#1F1915;color:#F4EADB;border-radius:20px;padding:16px;display:flex;gap:16px;align-items:center">
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:120px;flex:none">
+      <sc-for list="{{ cells }}" as="c" hint-placeholder-count="20"><div style="{{ c.style }}"><sc-if value="{{ c.on }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;border-radius:3px;background:#F2B35E;animation:ping 1.4s ease-out infinite"></div></sc-if></div></sc-for>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <span style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#C9B9A3">Onde está</span>
+      <span style="font-family:Fraunces,serif;font-size:20px;font-weight:700;line-height:1.15">Estante B, prateleira 3</span>
+      <span style="font-size:13px;font-weight:700;color:#D9CBB6">5º da esquerda, depois de Somos Todos Teólogos</span>
+      <a href="Main.dc.html" style="color:#F2B35E;font-weight:800;font-size:13px">Acender na estante</a>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <span style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#5C4E42">Leitura da casa</span>
+    <div style="display:flex;gap:8px">
+      <div style="flex:1;background:#E6D9C3;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px"><div style="width:28px;height:28px;border-radius:50%;background:#7FA38A;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px">D</div><span style="font-size:13px;font-weight:800">Lido</span></div>
+      <div style="flex:1;background:#E6D9C3;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px"><div style="width:28px;height:28px;border-radius:50%;background:#E59A7A;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px">E</div><span style="font-size:13px;font-weight:800">Quer ler</span></div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <span style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#5C4E42">Coleções</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span style="background:#1F1915;color:#F4EADB;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:800">Teologia sistemática</span>
+      <span style="background:#1F1915;color:#F4EADB;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:800">Vanhoozer</span>
+      <a href="Raridades.dc.html" style="border:1.5px dashed #8A5A1E;color:#8A5A1E;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;text-decoration:none">Marcar como raro</a>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;margin-top:auto">
+    <button style="flex:1;height:52px;border-radius:16px;border:0;background:#1F1915;color:#F4EADB;font:800 15px Nunito,sans-serif;cursor:pointer">Emprestar</button>
+    <a href="Scan.dc.html" style="flex:1;height:52px;border-radius:16px;border:1.5px solid #C9B9A3;color:#1F1915;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;text-decoration:none">Mudar de lugar</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cells = [];
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) {
+      const on = c === 1 && r === 2;
+      cells.push({ on, style: `height:18px;border-radius:3px;position:relative;background:${on ? '#F2B35E' : '#3A2F27'}` });
+    }
+    return { cells };
+  }
+}
+</script>
+</body>
+</html>

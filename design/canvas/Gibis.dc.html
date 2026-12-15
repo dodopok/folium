@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Folium · Gibiteca</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&amp;family=Nunito:wght@500;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F1915}
+@keyframes stick{0%{transform:scale(1.5) rotate(-12deg);opacity:0}70%{transform:scale(.92) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+.got{animation:stick .35s cubic-bezier(.3,1.5,.5,1)}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#FBE9A9;color:#1F1915;font-family:Nunito,system-ui,sans-serif;padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;align-items:center;gap:12px">
+    <a href="Main.dc.html" aria-label="Voltar" style="width:44px;height:44px;border-radius:50%;background:#F4D772;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F1915" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <span style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:900">Gibiteca</span>
+  </div>
+  <div style="display:flex;background:#F4D772;border-radius:999px;padding:4px">
+    <span style="flex:1;text-align:center;background:#1F1915;color:#FBE9A9;border-radius:999px;padding:9px 0;font-weight:900;font-size:13px">Turma da Mônica Jovem</span>
+    <span style="flex:1;text-align:center;padding:9px 0;font-weight:900;font-size:13px">Outros gibis</span>
+  </div>
+
+  <div style="display:flex;align-items:flex-end;justify-content:space-between">
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <h1 style="margin:0;font-family:Fraunces,serif;font-size:28px;line-height:1.05">Álbum da TMJ</h1>
+      <span style="font-size:13px;font-weight:800;color:#5C4E42">Toque num número para colar</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end">
+      <span style="font-family:Fraunces,serif;font-size:28px;font-weight:700">{{ have }}<span style="font-size:16px;color:#5C4E42">/{{ total }}</span></span>
+      <span style="font-size:12px;font-weight:800;color:#B5473A">faltam {{ miss }}</span>
+    </div>
+  </div>
+  <div style="height:12px;background:#F4D772;border-radius:12px;overflow:hidden"><div style="{{ bar }}"></div></div>
+
+  <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;background:#FFF6D6;border-radius:18px;padding:12px;box-shadow:0 2px 0 #E8CF6A">
+    <sc-for list="{{ slots }}" as="s" hint-placeholder-count="48">
+      <button onClick="{{ s.toggle }}" class="{{ s.cls }}" style="{{ s.style }}" aria-label="Número {{ s.n }}">{{ s.n }}</button>
+    </sc-for>
+  </div>
+
+  <div style="display:flex;gap:10px">
+    <div style="flex:1;background:#1F1915;color:#FBE9A9;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2B35E" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>
+      <span style="font-weight:900;font-size:15px">Modo sebo</span>
+      <span style="font-size:12px;font-weight:700;color:#D9CBB6">Aponte para um gibi e o app diz na hora: já tem ou falta</span>
+    </div>
+    <div style="flex:1;background:#FFF6D6;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 0 #E8CF6A">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1F1915" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>
+      <span style="font-weight:900;font-size:15px">Lista de caça</span>
+      <span style="font-size:12px;font-weight:700;color:#5C4E42">Os que faltam, compartilhada com a casa</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"total":{"editor":"int","default":48,"min":8,"max":120},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){
+    super(p);
+    const own = {};
+    [1,2,3,4,5,7,8,9,10,12,13,14,16,17,18,20,21,23,24,25,27,30,31,32,34,35,38,40,41,44].forEach(n => own[n] = true);
+    this.state = { own, last: 0 };
+  }
+  renderVals() {
+    const total = this.props.total ?? 48;
+    const own = this.state.own;
+    const slots = Array.from({ length: total }, (_, i) => {
+      const n = i + 1, has = !!own[n];
+      return { n, cls: has && this.state.last === n ? 'got' : '',
+        style: `aspect-ratio:3/4;border-radius:6px;cursor:pointer;font:900 12px Nunito,sans-serif;display:flex;align-items:center;justify-content:center;padding:0;${has ? 'background:#1F1915;color:#FBE9A9;border:0;box-shadow:0 2px 0 #B5473A' : 'background:transparent;color:#8A7A4A;border:2px dashed #D8C27A'}`,
+        toggle: () => this.setState({ own: { ...own, [n]: !has }, last: n }) };
+    });
+    const have = slots.filter(s => own[s.n]).length;
+    return { slots, have, total, miss: total - have,
+      bar: `width:${Math.round(have / total * 100)}%;height:100%;background:#B5473A;border-radius:12px;transition:width .3s` };
+  }
+}
+</script>
+</body>
+</html>

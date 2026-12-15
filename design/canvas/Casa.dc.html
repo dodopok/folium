@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Folium · Casa compartilhada</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&amp;family=Nunito:wght@500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F2B35E}a:hover{color:#FFD08A}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#1F1915;color:#F4EADB;font-family:Nunito,system-ui,sans-serif;padding:16px 20px 24px;display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;align-items:center;gap:12px">
+    <a href="Main.dc.html" aria-label="Voltar" style="width:44px;height:44px;border-radius:50%;background:#2C241E;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4EADB" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <span style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#C9B9A3;font-weight:800">Casa</span>
+  </div>
+  <h1 style="margin:0;font-family:Fraunces,serif;font-size:30px;line-height:1.08">Biblioteca Loreglas</h1>
+
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <div style="display:flex;align-items:center;gap:12px;background:#2C241E;border-radius:16px;padding:12px">
+      <div style="width:40px;height:40px;border-radius:50%;background:#7FA38A;color:#1F1915;display:flex;align-items:center;justify-content:center;font-weight:800">D</div>
+      <div style="flex:1;display:flex;flex-direction:column"><span style="font-weight:800;font-size:15px">Douglas</span><span style="font-size:12px;font-weight:700;color:#C9B9A3">Criou a biblioteca</span></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;background:#2C241E;border-radius:16px;padding:12px">
+      <div style="width:40px;height:40px;border-radius:50%;background:#E59A7A;color:#1F1915;display:flex;align-items:center;justify-content:center;font-weight:800">E</div>
+      <div style="flex:1;display:flex;flex-direction:column"><span style="font-weight:800;font-size:15px">[Nome da esposa]</span><span style="font-size:12px;font-weight:700;color:#C9B9A3">Pode ver, guardar e editar tudo</span></div>
+    </div>
+    <span style="font-size:12px;font-weight:700;color:#C9B9A3">Compartilhado pelo iCloud. Mudou de um lado, aparece no outro.</span>
+  </div>
+
+  <div style="background:#F4EADB;color:#1F1915;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8A5A1E">Mutirão da semana</span>
+      <span style="font-size:12px;font-weight:800;color:#5C4E42">até domingo</span>
+    </div>
+    <span style="font-family:Fraunces,serif;font-size:20px;font-weight:700;line-height:1.15">Arrumar a Estante C juntos</span>
+    <div style="height:12px;background:#E6D9C3;border-radius:12px;overflow:hidden;display:flex">
+      <div style="width:42%;background:#7FA38A"></div><div style="width:27%;background:#E59A7A"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#5C4E42"><span>D 52 · E 34</span><span>86 de 124</span></div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <span style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#C9B9A3">Na casa, hoje</span>
+    <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:10px;height:10px;border-radius:50%;background:#E59A7A;margin-top:5px;flex:none"></div><span style="font-size:14px;line-height:1.4"><b>E</b> guardou 4 livros na Estante D</span></div>
+    <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:10px;height:10px;border-radius:50%;background:#7FA38A;margin-top:5px;flex:none"></div><span style="font-size:14px;line-height:1.4"><b>D</b> marcou What Is Anglicanism como relíquia</span></div>
+    <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:10px;height:10px;border-radius:50%;background:#E59A7A;margin-top:5px;flex:none"></div><span style="font-size:14px;line-height:1.4"><b>E</b> colou o nº 44 no álbum da TMJ</span></div>
+  </div>
+
+  <div style="background:#2C241E;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px">
+    <div style="width:12px;height:44px;background:#D9A43A;border-radius:2px;flex:none"></div>
+    <div style="flex:1;display:flex;flex-direction:column"><span style="font-weight:800;font-size:14px">Somos Todos Teólogos</span><span style="font-size:12px;font-weight:700;color:#C9B9A3">Emprestado para [AMIGO] há 3 semanas</span></div>
+    <button style="border:0;background:#3A2F27;color:#F2B35E;border-radius:10px;padding:8px 10px;font:800 12px Nunito,sans-serif;cursor:pointer">Lembrar</button>
+  </div>
+
+  <button style="margin-top:auto;height:52px;border-radius:16px;border:1.5px dashed #6E5E50;background:transparent;color:#F4EADB;font:800 15px Nunito,sans-serif;cursor:pointer">Convidar mais alguém da casa</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

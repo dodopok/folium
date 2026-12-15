@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Folium · Escanear lombada</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&amp;family=Nunito:wght@500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F2B35E}a:hover{color:#FFD08A}
+@keyframes scan{0%{top:6%}100%{top:90%}}
+@keyframes drop{0%{transform:translate(-120px,-260px) rotate(-25deg)}70%{transform:translate(0,6px) rotate(3deg)}100%{transform:translate(0,0) rotate(0)}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.scr{animation:fade .3s ease}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#0F0C0A;color:#F4EADB;font-family:Nunito,system-ui,sans-serif;position:relative;overflow:hidden">
+
+  <div style="position:absolute;top:16px;left:16px;right:16px;display:flex;align-items:center;gap:12px;z-index:3">
+    <a href="Main.dc.html" aria-label="Fechar" style="width:44px;height:44px;border-radius:50%;background:rgba(31,25,21,.8);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F4EADB" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+    <div style="flex:1;display:flex;gap:6px">
+      <sc-for list="{{ dots }}" as="d" hint-placeholder-count="4"><div style="{{ d.style }}"></div></sc-for>
+    </div>
+  </div>
+
+  <sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}">
+    <div class="scr" style="position:absolute;inset:0;display:flex;flex-direction:column">
+      <div style="flex:1;position:relative;background:#2A211B;overflow:hidden">
+        <div style="position:absolute;inset:0;display:flex;align-items:flex-end;gap:3px;padding:0 0 120px 10px;filter:blur(2px);opacity:.55">
+          <sc-for list="{{ bg }}" as="b" hint-placeholder-count="20"><div style="{{ b }}"></div></sc-for>
+        </div>
+        <div style="position:absolute;left:150px;top:150px;width:90px;height:440px;border:2.5px dashed #F4EADB;border-radius:10px;display:flex;align-items:center;justify-content:center">
+          <div style="width:44px;height:410px;background:#2E6E73;border-radius:3px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.5)"><span style="writing-mode:vertical-rl;font:800 15px Fraunces,serif;color:#F4EADB;letter-spacing:.04em">O DRAMA DA DOUTRINA</span></div>
+          <div style="position:absolute;left:-6px;right:-6px;height:3px;background:#F2B35E;box-shadow:0 0 14px #F2B35E;animation:scan 1.8s ease-in-out infinite alternate"></div>
+        </div>
+        <p style="position:absolute;top:84px;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap;background:rgba(15,12,10,.82);border-radius:999px;padding:8px 16px;font-weight:800;font-size:15px">Encaixe uma lombada na moldura</p>
+      </div>
+      <div style="height:190px;background:#0F0C0A;display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:16px">
+        <div style="display:flex;background:#2C241E;border-radius:999px;padding:4px">
+          <span style="background:#F4EADB;color:#1F1915;border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px">Uma lombada</span>
+          <span style="padding:8px 14px;font-weight:800;font-size:13px;color:#C9B9A3">Prateleira inteira</span>
+        </div>
+        <button onClick="{{ next }}" aria-label="Fotografar" style="width:76px;height:76px;border-radius:50%;border:5px solid #F4EADB;background:#F2B35E;cursor:pointer"></button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}">
+    <div class="scr" style="position:absolute;inset:0;display:flex;flex-direction:column;padding:84px 20px 24px;box-sizing:border-box;gap:16px">
+      <p style="margin:0;text-align:center;font-weight:800;font-size:15px">Arraste os 4 cantos até a lombada</p>
+      <div style="flex:1;position:relative;background:#2A211B;border-radius:18px;display:flex;align-items:center;justify-content:center">
+        <div style="width:48px;height:440px;background:#2E6E73;transform:rotate(3deg);border-radius:3px;display:flex;align-items:center;justify-content:center"><span style="writing-mode:vertical-rl;font:800 15px Fraunces,serif;color:#F4EADB">O DRAMA DA DOUTRINA</span></div>
+        <div style="position:absolute;left:146px;top:62px;width:16px;height:16px;border-radius:50%;background:#F4EADB;border:3px solid #F2B35E"></div>
+        <div style="position:absolute;left:192px;top:66px;width:16px;height:16px;border-radius:50%;background:#F4EADB;border:3px solid #F2B35E"></div>
+        <div style="position:absolute;left:170px;bottom:60px;width:16px;height:16px;border-radius:50%;background:#F4EADB;border:3px solid #F2B35E"></div>
+        <div style="position:absolute;left:216px;bottom:64px;width:16px;height:16px;border-radius:50%;background:#F4EADB;border:3px solid #F2B35E"></div>
+        <div style="position:absolute;left:176px;top:-6px;width:74px;height:74px;border-radius:50%;border:3px solid #F4EADB;background:#2E6E73;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.5)">
+          <div style="position:absolute;left:22px;top:30px;width:12px;height:12px;border-radius:50%;border:2px solid #F2B35E"></div>
+          <div style="position:absolute;left:0;top:0;width:30px;height:74px;background:#2A211B"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px">
+        <button onClick="{{ back }}" style="flex:1;height:52px;border-radius:16px;border:1.5px solid #43372D;background:transparent;color:#F4EADB;font:800 15px Nunito,sans-serif;cursor:pointer">Refazer</button>
+        <button onClick="{{ next }}" style="flex:1;height:52px;border-radius:16px;border:0;background:#F4EADB;color:#1F1915;font:800 15px Nunito,sans-serif;cursor:pointer">Endireitar</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+    <div class="scr" style="position:absolute;inset:0;background:#1F1915;padding:84px 20px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;gap:16px;align-items:flex-start">
+        <div style="width:40px;height:250px;background:#2E6E73;border-radius:3px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 10px 24px rgba(0,0,0,.5)"><span style="writing-mode:vertical-rl;font:800 13px Fraunces,serif;color:#F4EADB">O DRAMA DA DOUTRINA</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px;padding-top:6px">
+          <span style="align-self:flex-start;background:#7FA38A;color:#1F1915;border-radius:999px;padding:4px 10px;font-weight:800;font-size:12px">Achei na sua biblioteca</span>
+          <h1 style="margin:0;font-family:Fraunces,serif;font-size:26px;line-height:1.1">O Drama da Doutrina</h1>
+          <span style="font-size:14px;font-weight:700;color:#D9CBB6">Kevin J. Vanhoozer · Vida Nova, 2016</span>
+          <span style="font-size:13px;font-weight:700;color:#C9B9A3">Lombada salva. Ela vira o desenho deste livro na estante do app.</span>
+        </div>
+      </div>
+      <div style="background:#2C241E;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px">
+        <span style="font-weight:800;font-size:15px">Onde ele mora?</span>
+        <div style="display:flex;gap:8px">
+          <span style="flex:1;text-align:center;background:#3A2F27;border-radius:12px;padding:10px 0;font-weight:800;font-size:14px">Estante B</span>
+          <span style="flex:1;text-align:center;background:#F2B35E;color:#1F1915;border-radius:12px;padding:10px 0;font-weight:800;font-size:14px">Prateleira 3</span>
+        </div>
+        <span style="font-size:13px;font-weight:700;color:#C9B9A3">Depois de “Somos Todos Teólogos”. Arraste na prateleira para trocar de posição.</span>
+        <div style="height:56px;background:#14100D;border-radius:8px;display:flex;align-items:flex-end;gap:2px;padding:0 8px;border-bottom:5px solid #2A211B">
+          <div style="width:12px;height:44px;background:#8E2F2A"></div><div style="width:16px;height:48px;background:#D9A43A"></div><div style="width:10px;height:40px;background:#23395B"></div><div style="width:18px;height:50px;background:#E9DFC8"></div>
+          <div style="width:16px;height:52px;border:2px dashed #F2B35E;border-radius:2px;box-sizing:border-box"></div>
+          <div style="width:14px;height:46px;background:#5B3A5E"></div><div style="width:12px;height:44px;background:#2F5A45"></div><div style="width:15px;height:50px;background:#C8642F"></div>
+        </div>
+      </div>
+      <button onClick="{{ next }}" style="margin-top:auto;height:54px;border-radius:16px;border:0;background:#F2B35E;color:#1F1915;font:800 16px Nunito,sans-serif;cursor:pointer">Guardar na estante</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+    <div class="scr" style="position:absolute;inset:0;background:#1F1915;padding:84px 20px 24px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:18px">
+      <div style="width:100%;height:300px;background:#14100D;border-radius:16px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:0;position:relative;overflow:hidden;box-shadow:inset 0 0 0 6px #0E0B09">
+        <div style="position:absolute;left:0;right:0;bottom:0;height:10px;background:#2A211B"></div>
+        <div style="display:flex;align-items:flex-end;gap:3px;margin-bottom:10px">
+          <div style="width:18px;height:120px;background:#8E2F2A"></div><div style="width:22px;height:136px;background:#D9A43A"></div><div style="width:16px;height:110px;background:#23395B"></div><div style="width:24px;height:140px;background:#E9DFC8"></div>
+          <div style="width:30px;height:150px;background:#2E6E73;border-radius:2px;animation:drop .7s cubic-bezier(.3,1.4,.5,1) both;box-shadow:0 0 18px rgba(242,179,94,.6)"></div>
+          <div style="width:20px;height:128px;background:#5B3A5E"></div><div style="width:18px;height:118px;background:#2F5A45"></div><div style="width:22px;height:138px;background:#C8642F"></div>
+        </div>
+        <div style="position:absolute;top:28px;right:28px;background:#F2B35E;color:#1F1915;border-radius:999px;padding:6px 12px;font-weight:800;font-size:16px;animation:pop .5s .6s both">+10</div>
+      </div>
+      <h1 style="margin:0;font-family:Fraunces,serif;font-size:28px;text-align:center">Encaixado!</h1>
+      <p style="margin:0;text-align:center;font-size:15px;line-height:1.45;color:#D9CBB6">Estante B · Prateleira 3 está com 18 de 24 livros no lugar. Faltam 6 para ganhar o carimbo de prateleira arrumada.</p>
+      <div style="width:100%;height:10px;background:#3A2F27;border-radius:10px;overflow:hidden"><div style="width:75%;height:100%;background:#7FA38A"></div></div>
+      <div style="display:flex;gap:12px;width:100%;margin-top:auto">
+        <button onClick="{{ restart }}" style="flex:1;height:54px;border-radius:16px;border:0;background:#F2B35E;color:#1F1915;font:800 15px Nunito,sans-serif;cursor:pointer">Próxima lombada</button>
+        <a href="Main.dc.html" style="flex:1;height:54px;border-radius:16px;border:1.5px solid #43372D;color:#F4EADB;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;text-decoration:none">Ver estante</a>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { step: 0 }; }
+  renderVals() {
+    const st = this.state.step;
+    const C = ['#8E2F2A','#2F5A45','#23395B','#D9A43A','#E9DFC8','#5B3A5E','#C8642F','#6C9AC0'];
+    const bg = Array.from({ length: 22 }, (_, i) => `width:${12 + (i * 7) % 14}px;height:${300 + (i * 37) % 160}px;background:${C[i % C.length]};flex:none`);
+    const dots = [0,1,2,3].map(i => ({ style: `flex:1;height:4px;border-radius:4px;background:${i <= st ? '#F2B35E' : 'rgba(244,234,219,.25)'}` }));
+    return { s0: st === 0, s1: st === 1, s2: st === 2, s3: st === 3, bg, dots,
+      next: () => this.setState({ step: Math.min(3, st + 1) }),
+      back: () => this.setState({ step: 0 }),
+      restart: () => this.setState({ step: 0 }) };
+  }
+}
+</script>
+</body>
+</html>

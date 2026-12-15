@@ -1,0 +1,18 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-15T16:20:00Z"},"title":"Folium — desenho do app","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":470,"y":0,"w":390,"h":844,"title":"1 · Estante (início)","is_interactive":true},
+"Importar.dc.html":{"x":0,"y":0,"w":390,"h":844,"title":"0 · Mudança do Libib"},
+"Scan.dc.html":{"x":940,"y":0,"w":390,"h":844,"title":"2 · Escanear lombada","is_interactive":true},
+"Livro.dc.html":{"x":1410,"y":0,"w":390,"h":844,"title":"3 · Ficha do livro"},
+"Raridades.dc.html":{"x":0,"y":1264,"w":390,"h":844,"title":"4 · Raridades anglicanas"},
+"Gibis.dc.html":{"x":470,"y":1264,"w":390,"h":844,"title":"5 · Gibis e TMJ","is_interactive":true},
+"Casa.dc.html":{"x":940,"y":1264,"w":390,"h":844,"title":"6 · Casa compartilhada"}
+},
+"order":["Main.dc.html","Importar.dc.html","Scan.dc.html","Livro.dc.html","Raridades.dc.html","Gibis.dc.html","Casa.dc.html"],
+"notes":{
+"t1":{"x":0,"y":-300,"text":"Folium · guardar, achar e cuidar","kind":"title1","maxW":1800},
+"t2":{"x":0,"y":964,"text":"Coleções e a casa","kind":"title1","maxW":1330},
+"n1":{"x":1880,"y":0,"w":340,"text":"Conceito: um jogo aconchegante de arrumar a biblioteca. A estante do app é o gêmeo da estante real (4 módulos × 5 prateleiras, como nas fotos). Cada livro tem um endereço: Estante B · Prateleira 2 · 5º da esquerda. Escanear a lombada é o gesto principal, como no vídeo: enquadrar, ajustar os 4 cantos, endireitar e ver a lombada voar até o lugar.","fill":"orange"},
+"n2":{"x":1880,"y":520,"w":340,"text":"Microinterações: lombada sobe e brilha ao tocar; busca acende o livro na estante e treme de leve; som de madeira e háptico ao encaixar; prateleira cheia ganha um carimbo; luz do abajur acompanha a hora do dia.","fill":"teal"},
+"n3":{"x":1410,"y":1264,"w":340,"text":"Dados reais do CSV: 484 livros, todos na coleção Biblioteca Loreglas, 10 com a tag anglicanismo, 103 sem ISBN, 114 sem editora e 187 sem data. A importação vira uma missão de arrumação em vez de um formulário.","fill":"blue"}
+},"designSystems":[]}

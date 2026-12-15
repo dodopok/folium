@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Folium · Estante</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&amp;family=Nunito:wght@500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F2B35E}a:hover{color:#FFD08A}
+@keyframes lift{0%{transform:translateY(0)}40%{transform:translateY(-12px) rotate(-2deg)}100%{transform:translateY(-8px)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 2px #F2B35E,0 0 14px 2px rgba(242,179,94,.55)}50%{box-shadow:0 0 0 2px #FFD08A,0 0 22px 6px rgba(242,179,94,.8)}}
+@keyframes rise{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.sp{transition:transform .18s ease}
+.sp:hover{transform:translateY(-3px)}
+.on{animation:lift .35s ease forwards,glow 1.6s ease-in-out .35s infinite;z-index:2}
+.sheet{animation:rise .28s cubic-bezier(.2,.9,.3,1.2)}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#1F1915;color:#F4EADB;font-family:Nunito,system-ui,sans-serif;position:relative;overflow:hidden;display:flex;flex-direction:column">
+  <div style="padding:20px 20px 0;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <span style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#C9B9A3;font-weight:800">Biblioteca Loreglas</span>
+        <h1 style="margin:0;font-family:Fraunces,serif;font-weight:700;font-size:28px;line-height:1.1">Boa noite, Douglas</h1>
+      </div>
+      <div style="display:flex">
+        <div style="width:36px;height:36px;border-radius:50%;background:#7FA38A;color:#1F1915;display:flex;align-items:center;justify-content:center;font-weight:800;border:2px solid #1F1915">D</div>
+        <div style="width:36px;height:36px;border-radius:50%;background:#E59A7A;color:#1F1915;display:flex;align-items:center;justify-content:center;font-weight:800;border:2px solid #1F1915;margin-left:-10px" aria-label="Esposa">E</div>
+      </div>
+    </div>
+    <label style="display:flex;align-items:center;gap:10px;background:#2C241E;border:1px solid #43372D;border-radius:16px;padding:0 14px;height:46px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9B9A3" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input placeholder="Onde está…? título, autor, ISBN" style="flex:1;background:transparent;border:0;outline:0;color:#F4EADB;font:600 15px Nunito,sans-serif">
+    </label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button onClick="{{ findDrama }}" style="border:0;border-radius:999px;background:#3A2F27;color:#F4EADB;font:700 13px Nunito,sans-serif;padding:8px 12px;cursor:pointer">O Drama da Doutrina</button>
+      <button onClick="{{ findVos }}" style="border:0;border-radius:999px;background:#3A2F27;color:#F4EADB;font:700 13px Nunito,sans-serif;padding:8px 12px;cursor:pointer">Reformed Dogmatics</button>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;padding:16px 20px 10px;align-items:flex-end">
+    <sc-for list="{{ cases }}" as="c" hint-placeholder-count="4">
+      <button onClick="{{ c.pick }}" style="{{ c.style }}" aria-label="Estante {{ c.id }}">
+        <span style="font-family:Fraunces,serif;font-weight:700;font-size:15px">{{ c.id }}</span>
+        <span style="font-size:11px;font-weight:700;opacity:.8">{{ c.count }}</span>
+      </button>
+    </sc-for>
+    <div style="margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+      <span style="font-size:11px;font-weight:800;color:#C9B9A3">No lugar certo</span>
+      <div style="width:92px;height:8px;border-radius:8px;background:#3A2F27;overflow:hidden"><div style="width:64%;height:100%;background:#7FA38A;border-radius:8px"></div></div>
+      <span style="font-size:11px;font-weight:700;color:#F4EADB">312 de 484</span>
+    </div>
+  </div>
+
+  <div style="margin:0 16px;flex:1;background:#14100D;border-radius:14px;padding:10px 10px 0;box-shadow:inset 0 0 0 6px #0E0B09;display:flex;flex-direction:column;gap:0;position:relative">
+    <div style="position:absolute;top:-6px;right:22px;width:80px;height:80px;border-radius:50%;background:rgba(242,179,94,.13);filter:blur(18px)" aria-hidden="true"></div>
+    <sc-for list="{{ shelves }}" as="s" hint-placeholder-count="5">
+      <div style="height:84px;display:flex;align-items:flex-end;gap:2px;padding:0 6px;border-bottom:7px solid #2A211B;position:relative">
+        <span style="position:absolute;left:-2px;top:4px;font-size:10px;font-weight:800;color:#6E5E50">{{ s.n }}</span>
+        <sc-for list="{{ s.books }}" as="b" hint-placeholder-count="12">
+          <button onClick="{{ b.pick }}" class="{{ b.cls }}" style="{{ b.style }}" aria-label="{{ b.full }}"><span style="writing-mode:vertical-rl;transform:rotate(180deg);font:800 8px Nunito,sans-serif;white-space:nowrap;overflow:hidden;max-height:92%;letter-spacing:.02em">{{ b.label }}</span></button>
+        </sc-for>
+        <sc-if value="{{ s.plant }}" hint-placeholder-val="{{ false }}">
+          <svg width="34" height="54" viewBox="0 0 34 54" aria-hidden="true" style="margin-left:auto"><path d="M17 30C8 26 4 14 9 6c6 6 8 14 8 24zM17 30c6-8 14-12 16-22-8 2-14 10-16 22zM17 32C11 22 2 22 1 16c8-1 14 6 16 16z" fill="#7FA38A"/><path d="M7 32h20l-3 22H10z" fill="#C8642F"/></svg>
+        </sc-if>
+        <sc-if value="{{ s.mug }}" hint-placeholder-val="{{ false }}">
+          <svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true" style="margin-left:auto"><path d="M2 4h20v14a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6z" fill="#EDE3D1"/><path d="M22 8h3a3 3 0 0 1 0 8h-3" fill="none" stroke="#EDE3D1" stroke-width="3"/></svg>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+
+  <nav style="height:84px;display:flex;align-items:center;justify-content:space-around;padding:0 10px 8px;background:#1F1915">
+    <a href="Main.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800;color:#F2B35E;text-decoration:none;min-width:52px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 6l3-1 3 14-3 1z"/></svg>Estante</a>
+    <a href="Raridades.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800;color:#C9B9A3;text-decoration:none;min-width:52px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Coleções</a>
+    <a href="Scan.dc.html" aria-label="Escanear lombada" style="width:62px;height:62px;border-radius:22px;background:#F2B35E;display:flex;align-items:center;justify-content:center;margin-top:-26px;box-shadow:0 8px 20px rgba(0,0,0,.45)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1F1915" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="10" y="7" width="4" height="10" rx="1"/></svg></a>
+    <a href="Gibis.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800;color:#C9B9A3;text-decoration:none;min-width:52px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><path d="M17 14v6M14 17h6"/></svg>Gibis</a>
+    <a href="Casa.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800;color:#C9B9A3;text-decoration:none;min-width:52px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Casa</a>
+  </nav>
+
+  <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+    <div class="sheet" style="position:absolute;left:12px;right:12px;bottom:92px;background:#F4EADB;color:#1F1915;border-radius:22px;padding:16px;display:flex;gap:14px;box-shadow:0 18px 40px rgba(0,0,0,.5)">
+      <div style="{{ selSpine }}"></div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:6px;min-width:0">
+        <span style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8A5A1E">{{ selWhere }}</span>
+        <span style="font-family:Fraunces,serif;font-size:19px;font-weight:700;line-height:1.15">{{ selTitle }}</span>
+        <span style="font-size:13px;font-weight:700;color:#5C4E42">{{ selAuthor }}</span>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <a href="Livro.dc.html" style="background:#1F1915;color:#F4EADB;border-radius:12px;padding:10px 14px;font-weight:800;font-size:13px;text-decoration:none">Abrir ficha</a>
+          <button onClick="{{ clear }}" style="background:transparent;border:1.5px solid #C9B9A3;border-radius:12px;padding:10px 14px;font:800 13px Nunito,sans-serif;color:#1F1915;cursor:pointer">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: null, cs: 'B' }; }
+  renderVals() {
+    const C = ['#8E2F2A','#2F5A45','#23395B','#D9A43A','#E9DFC8','#5B3A5E','#2E6E73','#2A2624','#C8642F','#6C9AC0','#B5473A','#3F6B4E'];
+    const light = ['#D9A43A','#E9DFC8','#6C9AC0'];
+    const named = {
+      0: [['Harry Potter (box)','J. K. Rowling',30],['Fallen','Lauren Kate',16],['Madame Bovary','Gustave Flaubert',15],['O Herói Perdido','Rick Riordan',18]],
+      1: [['Cristianismo & Política','Robinson Cavalcanti',15],['A utopia possível','Robinson Cavalcanti',14],['Igreja Multidão Madura','Robinson Cavalcanti',14]],
+      2: [['O Drama da Doutrina','Kevin J. Vanhoozer',17],['Somos Todos Teólogos','R. C. Sproul',18],['Na Terra como no Céu','N. T. Wright',17]],
+      3: [['Reformed Dogmatics I','Geerhardus Vos',20],['Reformed Dogmatics II','Geerhardus Vos',20],['Reformed Dogmatics III','Geerhardus Vos',20]],
+      4: [['Pão da Vida · ano A','Calvani et al.',16],['Pão da Vida · ano B','Calvani et al.',16]]
+    };
+    let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    const shelves = [0,1,2,3,4].map(si => {
+      const books = []; let fill = 0; const nm = named[si]; let k = 0;
+      const max = si === 0 ? 270 : si === 2 ? 285 : 310;
+      while (fill < max) {
+        const isNamed = k < nm.length && books.length % 3 === 1;
+        const w = isNamed ? nm[k][2] : 9 + Math.floor(rnd() * 11);
+        const h = 54 + Math.floor(rnd() * 22);
+        const bg = C[Math.floor(rnd() * C.length)];
+        const id = si + '-' + books.length;
+        const title = isNamed ? nm[k][0] : '';
+        const author = isNamed ? nm[k][1] : '';
+        if (isNamed) k++;
+        const fg = light.includes(bg) ? '#1F1915' : '#F4EADB';
+        const on = this.state.sel && this.state.sel.id === id;
+        books.push({ id, title, author, label: title, full: title || 'Livro', cls: on ? 'sp on' : 'sp',
+          style: `width:${w}px;height:${h}px;background:${bg};color:${fg};border:0;border-radius:2px 2px 0 0;padding:4px 0;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;box-shadow:inset -2px 0 0 rgba(0,0,0,.25)`,
+          pick: () => this.setState({ sel: { id, title: title || 'Livro sem título no mock', author, bg, where: 'Estante B · Prateleira ' + (si+1) + ' · ' + (books.length+1) + 'º da esquerda' } }) });
+        fill += w + 2;
+      }
+      return { n: si + 1, books, plant: si === 0, mug: si === 2 };
+    });
+    const find = (t) => () => { for (const s of shelves) for (const b of s.books) if (b.title.startsWith(t)) return b.pick(); };
+    const counts = { A: 118, B: 131, C: 124, D: 111 };
+    const cases = ['A','B','C','D'].map(id => {
+      const on = id === this.state.cs;
+      return { id, count: counts[id], pick: () => this.setState({ cs: id }),
+        style: `width:52px;height:${on ? 62 : 54}px;border-radius:10px;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:${on ? '#F2B35E' : '#2C241E'};color:${on ? '#1F1915' : '#F4EADB'};box-shadow:${on ? '0 6px 16px rgba(242,179,94,.3)' : 'none'};transition:all .2s` };
+    });
+    const s = this.state.sel;
+    return { shelves, cases, hasSel: !!s, selTitle: s ? s.title : '', selAuthor: s ? s.author : '', selWhere: s ? s.where : '',
+      selSpine: s ? `width:26px;min-height:120px;border-radius:3px;background:${s.bg};box-shadow:inset -3px 0 0 rgba(0,0,0,.25)` : '',
+      findDrama: find('O Drama'), findVos: find('Reformed Dogmatics I'), clear: () => this.setState({ sel: null }) };
+  }
+}
+</script>
+</body>
+</html>
