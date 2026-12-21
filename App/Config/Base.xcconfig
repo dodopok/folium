@@ -1,0 +1,5 @@
+// Personal values (Apple team, server host and app token) live in Secrets.xcconfig,
+// which is never committed. See README.md.
+FOLIUM_SERVER_HOST =
+FOLIUM_APP_TOKEN =
+#include? "Secrets.xcconfig"

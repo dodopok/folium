@@ -1,0 +1,152 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { test } from "node:test";
+
+import Anthropic from "@anthropic-ai/sdk";
+
+import { DailyLimiter } from "../src/dailyLimiter.js";
+import { PhotoReader } from "../src/photoReader.js";
+import { createApp } from "../src/server.js";
+import { bookAnswer, fakeClient, jpeg, listen } from "./support.js";
+
+const TOKEN = "family-token";
+
+async function start(t, client, { limit = 10, appToken = TOKEN } = {}) {
+  const lines = [];
+  const app = createApp({
+    appToken,
+    reader: new PhotoReader(client, "claude-opus-5-6"),
+    limiter: new DailyLimiter(limit),
+    log: (line) => lines.push(line),
+  });
+  const url = await listen(t, app);
+  const identify = (body, token = TOKEN) =>
+    fetch(`${url}/v1/identify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: typeof body === "string" ? body : JSON.stringify(body),
+    });
+  return { url, identify, lines };
+}
+
+test("health says whether the server is ready", async (t) => {
+  const ready = await start(t, fakeClient(bookAnswer));
+  assert.deepEqual(await (await fetch(`${ready.url}/health`)).json(), { ok: true, configured: true });
+  const missingKey = await start(t, null);
+  assert.deepEqual(await (await fetch(`${missingKey.url}/health`)).json(), { ok: true, configured: false });
+});
+
+test("identifies a book", async (t) => {
+  const client = fakeClient(bookAnswer);
+  const { identify, lines } = await start(t, client);
+  const response = await identify({ kind: "book", image: jpeg(900, 1200) });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), bookAnswer);
+  const [request] = client.requests;
+  assert.equal(request.model, "claude-opus-5-6");
+  assert.equal(request.output_config.effort, "low");
+  assert.equal(request.messages[0].content[0].source.media_type, "image/jpeg");
+  assert.ok(!lines.join().includes("Um Título"), "what was read must not be logged");
+});
+
+test("converts shelf coordinates at the size Claude sees", async (t) => {
+  const spine = { title: "A", author: "", publisher: "", isLyingFlat: false, readsUpwards: true, isLegible: true };
+  const client = fakeClient({ spines: [{ left: 0, top: 0, right: 500, bottom: 700, ...spine }] });
+  const { identify } = await start(t, client);
+  const { spines } = await (await identify({ kind: "shelf", image: jpeg(1000, 1400) })).json();
+  assert.deepEqual(spines[0].box, [0, 0, 0.5, 0.5]);
+  assert.match(client.requests[0].messages[0].content[1].text, /1000 pixels wide and 1400 pixels high/);
+});
+
+test("refuses bad requests before calling Claude", async (t) => {
+  const client = fakeClient(bookAnswer);
+  const { url, identify } = await start(t, client);
+  const image = jpeg(10, 10);
+  assert.equal((await identify({ kind: "book", image }, "wrong")).status, 401);
+  assert.equal((await identify({ kind: "toString", image })).status, 400);
+  assert.equal((await identify({ kind: "book", image: "zzz" })).status, 400);
+  assert.equal((await identify("{")).status, 400);
+  assert.equal((await identify("null")).status, 400);
+  assert.equal((await fetch(`${url}/v1/other`)).status, 404);
+  assert.equal(client.requests.length, 0);
+});
+
+test("stops at the daily limit", async (t) => {
+  const { identify } = await start(t, fakeClient(bookAnswer), { limit: 1 });
+  const body = { kind: "book", image: jpeg(10, 10) };
+  assert.equal((await identify(body)).status, 200);
+  assert.equal((await identify(body)).status, 429);
+});
+
+test("without a key or a token it answers 503", async (t) => {
+  const body = { kind: "book", image: jpeg(10, 10) };
+  assert.equal((await (await start(t, null)).identify(body)).status, 503);
+  assert.equal((await (await start(t, fakeClient(bookAnswer), { appToken: "" })).identify(body)).status, 503);
+});
+
+test("an answer that stopped early is an error, never a guess", async (t) => {
+  for (const stopReason of ["max_tokens", "refusal", "schema_enforcement_failed"]) {
+    const { identify } = await start(t, fakeClient(bookAnswer, { stopReason }));
+    const response = await identify({ kind: "book", image: jpeg(10, 10) });
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { error: `unusable_answer_${stopReason}` });
+  }
+});
+
+test("unexpected failures do not leak details", async (t) => {
+  const { identify } = await start(t, fakeClient(bookAnswer, { error: new Error("secret detail") }));
+  const response = await identify({ kind: "book", image: jpeg(10, 10) });
+  assert.equal(response.status, 500);
+  assert.deepEqual(await response.json(), { error: "internal_error" });
+});
+
+/** The real SDK against a local stand-in for the API: checks what actually goes over the wire. */
+async function startWithRealClient(t, status, payload) {
+  const received = [];
+  const upstream = createServer(async (request, response) => {
+    const chunks = [];
+    for await (const chunk of request) chunks.push(chunk);
+    received.push({ headers: request.headers, body: JSON.parse(Buffer.concat(chunks).toString()) });
+    response.writeHead(status, { "Content-Type": "application/json" });
+    response.end(JSON.stringify(payload));
+  });
+  const baseURL = await listen(t, upstream);
+  const client = new Anthropic({ apiKey: "test-key", baseURL, maxRetries: 0 });
+  return { received, ...(await start(t, client)) };
+}
+
+test("the SDK sends the schema, the effort and the fallback", async (t) => {
+  const { received, identify } = await startWithRealClient(t, 200, {
+    type: "message",
+    role: "assistant",
+    stop_reason: "end_turn",
+    content: [
+      { type: "thinking", thinking: "", signature: "x" },
+      { type: "text", text: JSON.stringify(bookAnswer) },
+    ],
+  });
+  const response = await identify({ kind: "book", image: jpeg(10, 10) });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), bookAnswer);
+  const [{ headers, body }] = received;
+  assert.match(headers["anthropic-beta"], /server-side-fallback-2026-07-01/);
+  assert.equal(body.fallbacks, "default");
+  assert.equal(body.output_config.format.type, "json_schema");
+  assert.ok(!("betas" in body) && !("thinking" in body));
+});
+
+test("API errors become simple codes", async (t) => {
+  const cases = [
+    [401, "authentication_error", 503, "claude_key_rejected"],
+    [429, "rate_limit_error", 429, "claude_rate_limited"],
+    [400, "invalid_request_error", 502, "claude_rejected_request"],
+    [529, "overloaded_error", 502, "claude_unavailable"],
+  ];
+  for (const [upstreamStatus, type, status, code] of cases) {
+    const payload = { type: "error", error: { type, message: "x" } };
+    const { identify } = await startWithRealClient(t, upstreamStatus, payload);
+    const response = await identify({ kind: "book", image: jpeg(10, 10) });
+    assert.equal(response.status, status);
+    assert.deepEqual(await response.json(), { error: code });
+  }
+});

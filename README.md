@@ -1,42 +1,92 @@
 # Folium
 
-App de iOS, em SwiftUI, para cuidar da biblioteca de casa como quem joga um cozy game: cada livro tem uma lombada numa estante virtual igual à de verdade, e achar um livro é ver ele acender na prateleira.
+An iPhone app for a home library shared by two people. It shows the real bookcase, shelf by shelf, finds any book, and
+adds new ones from a photo of the cover, the spine, the barcode or a whole shelf. It also keeps a comic collection
+that fills up one cover at a time.
 
-## Abrir
+The app speaks Portuguese; the code is in English.
 
-1. Abra `Folium.xcodeproj` no Xcode 16 ou mais novo.
-2. Em Signing & Capabilities, escolha o seu time.
-3. Rode num iPhone com iOS 18 ou mais novo. No simulador tudo funciona, menos a câmera, e por isso toda captura também aceita uma foto da galeria.
+## How it is organised
 
-Não há dependências externas.
+```
+App/
+  Core/            Models, search, shelf layout and the library store. No screens, no network.
+  DesignSystem/    Colours, type, motion, shared components and the drawn spines and covers.
+  Features/        One folder per screen.
+  Services/
+    Recognition/   Reads photos: on the device first, through the server when there is one.
+    Metadata/      Looks up an ISBN on Open Library and Google Books.
+    Cloud/         Keeps both iPhones in sync through iCloud.
+Tests/             Mirrors App/.
+Server/            Small Node service that holds the Claude key. The app never sees it.
+Scripts/           Server deploy, Claude key and TestFlight.
+```
 
-## O que tem
+The library is a set of plain values in one JSON file plus a folder of photos. `CloudSync` mirrors it to a CloudKit
+zone, and the owner shares that zone with an invitation.
 
-- **Estante**: estantes A, B, C… com topo e prateleiras, lombadas em foto, capa de frente ou texto, livros deitados, enfeites e busca que acende o livro no lugar.
-- **Caixa do Libib**: o CSV exportado do Libib entra por Jornada, Ajustes. Os livros chegam numa caixa e vão ganhando endereço, um a um ou uma prateleira de cada vez.
-- **Cadastro**: prateleira inteira numa foto (com IA), uma lombada com ajuste dos quatro cantos, código de barras ou ISBN, e capa de gibi.
-- **Raridades**: um gabinete com o motivo de cada exemplar ser raro.
-- **Gibiteca**: álbum de figurinhas por coleção, com lista de caça para compartilhar.
-- **Jornada**: folhas, nível da casa, missões da semana, selos e enfeites.
-- **Siri e Atalhos**: "Onde está o livro no Folium".
+## Running the app
 
-## Inteligência artificial
+Needs Xcode 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
-As leituras com IA usam a API da Anthropic com a sua chave, guardada no Chaveiro do aparelho (Jornada, Ajustes). As fotos vão direto do aparelho para a Anthropic. Sem chave, o resto do app funciona igual: a lombada avulsa é lida no próprio aparelho com o Vision.
+```bash
+brew install xcodegen
+```
 
-Esse desenho serve para uso pessoal. Para publicar na App Store, a chave teria de sair do app e ficar num servidor.
+```bash
+xcodegen generate && open Folium.xcodeproj
+```
 
-## O que ainda não tem
+The Xcode project is generated from `project.yml` and is not in the repository.
 
-- Partilha da biblioteca pelo iCloud entre duas pessoas. O modelo de dados já foi escrito de um jeito compatível com o CloudKit.
-- Widget.
+### What is left out on purpose
 
-## Dados pessoais
+These files are personal and ignored by Git. The app builds and runs without them.
 
-O acervo e as fotos da estante não ficam neste repositório. O `.gitignore` barra arquivos `.csv`.
+| File | What it is |
+| --- | --- |
+| `App/Resources/seed.json` | The books the library starts with |
+| `App/Resources/Covers/` | Their covers, named by ISBN |
+| `App/Config/Secrets.xcconfig` | Apple team, server address and app token |
 
-## Pastas
+To sign the app, create `App/Config/Secrets.xcconfig`:
 
-- `Folium/`: o app. `Models`, `Services`, `Theme` e `Views`.
-- `FoliumTests/`: testes do leitor de CSV, ISBN, editoras, busca e da montagem das chamadas à API.
-- `design/`: as telas desenhadas antes do código.
+```
+DEVELOPMENT_TEAM = YOURTEAMID
+```
+
+## The server
+
+`POST /v1/identify` takes a photo and answers with the book, the spines on a shelf or the comic number. Requests need
+the app token, there is a daily limit, and neither photos nor answers are logged.
+
+```bash
+Scripts/deploy-server.sh
+```
+
+```bash
+Scripts/set-claude-key.sh
+```
+
+The second script asks for the key without showing it and sends it straight to Railway. Generate and build the app
+again afterwards, so that it includes the address and the token.
+
+To send a version to TestFlight, with the Apple account that is signed in to Xcode:
+
+```bash
+Scripts/testflight.sh
+```
+
+Without the server, the app still reads barcodes, covers and spines on the device, with less accuracy on hard photos.
+
+## Tests
+
+```bash
+xcodebuild test -scheme Folium -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+```
+
+```bash
+cd Server && npm ci && npm test
+```
+
+`FOLIUM_TEMPORARY_LIBRARY=1` in the scheme's environment starts a debug build from scratch, in a temporary library and with iCloud off.
