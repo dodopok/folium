@@ -79,14 +79,15 @@ Scripts/testflight.sh
 
 ### iCloud in production
 
-TestFlight uses the production environment of CloudKit, which only accepts record types that were deployed to it. In
-the [CloudKit Console](https://icloud.developer.apple.com), choose the container `iCloud.com.dodopok.Folium`:
+TestFlight uses the production environment of CloudKit, which only accepts record types that were deployed to it. The
+types `Item` and `cloudkit.share` were deployed on 2026-12-21. When `CloudKit/schema.ckdb` changes, in the
+[CloudKit Console](https://icloud.developer.apple.com):
 
-1. In Development, the schema needs the type `Item`, described in `CloudKit/schema.ckdb`. It also needs
-   `cloudkit.share`, which CloudKit creates when a debug build, signed in to iCloud, shares the library for the first time.
-2. Use "Deploy Schema Changes" to copy the schema to Production.
+1. Import the file in Development. Importing replaces the types there, so share any private zone afterwards to have
+   `cloudkit.share` created again.
+2. Use "Deploy Schema Changes" to copy the schema to Production. Types and fields cannot be removed after that.
 
-Until then the library stays on the phone. Records that iCloud refused are sent again the next time the app opens.
+Records that iCloud refused are sent again the next time the app opens.
 
 Without the server, the app still reads barcodes, covers and spines on the device, with less accuracy on hard photos.
 
