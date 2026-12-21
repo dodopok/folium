@@ -1,0 +1,122 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "extended-srgb:0.22745,0.22745,0.25490,1.00000",
+      "extended-srgb:0.04706,0.04706,0.05490,1.00000"
+    ],
+    "orientation": {
+      "start": {
+        "x": 0.5,
+        "y": 0
+      },
+      "stop": {
+        "x": 0.5,
+        "y": 1
+      }
+    }
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "image-name": "leaning-bands.svg",
+          "name": "leaning-bands",
+          "glass": false,
+          "opacity": 0.92
+        },
+        {
+          "image-name": "leaning.svg",
+          "name": "leaning",
+          "glass": true
+        }
+      ],
+      "lighting": "individual",
+      "specular": true,
+      "shadow": {
+        "kind": "layer-color",
+        "opacity": 0.6
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.4
+      }
+    },
+    {
+      "layers": [
+        {
+          "image-name": "tall-bands.svg",
+          "name": "tall-bands",
+          "glass": false,
+          "opacity": 0.92
+        },
+        {
+          "image-name": "tall.svg",
+          "name": "tall",
+          "glass": true
+        },
+        {
+          "image-name": "short-bands.svg",
+          "name": "short-bands",
+          "glass": false,
+          "opacity": 0.92
+        },
+        {
+          "image-name": "short.svg",
+          "name": "short",
+          "glass": true
+        }
+      ],
+      "lighting": "individual",
+      "specular": true,
+      "shadow": {
+        "kind": "layer-color",
+        "opacity": 0.6
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.35
+      }
+    },
+    {
+      "layers": [
+        {
+          "image-name": "first-bands.svg",
+          "name": "first-bands",
+          "glass": false,
+          "opacity": 0.92
+        },
+        {
+          "image-name": "first.svg",
+          "name": "first",
+          "glass": true
+        },
+        {
+          "image-name": "wide-bands.svg",
+          "name": "wide-bands",
+          "glass": false,
+          "opacity": 0.92
+        },
+        {
+          "image-name": "wide.svg",
+          "name": "wide",
+          "glass": true
+        }
+      ],
+      "lighting": "individual",
+      "specular": true,
+      "shadow": {
+        "kind": "layer-color",
+        "opacity": 0.6
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.2
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "iOS"
+    ]
+  }
+}

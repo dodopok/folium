@@ -15,6 +15,12 @@ enum BookHighlight: Hashable {
         }
     }
 
+    /// Fits a card: first names above, surname below.
+    var shortLabel: String {
+        guard case .author(let name) = self, let space = name.lastIndex(of: " ") else { return label }
+        return name[..<space] + "\n" + name[name.index(after: space)...]
+    }
+
     @MainActor
     func books(in library: LibraryStore) -> [Book] {
         switch self {

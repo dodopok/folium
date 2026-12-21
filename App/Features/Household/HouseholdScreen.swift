@@ -5,6 +5,7 @@ import SwiftUI
 struct HouseholdScreen: View {
     @Environment(LibraryStore.self) private var library
     @Environment(CloudSync.self) private var cloud
+    @State private var serverStatus: ServerStatus?
     @State private var invitation: Invitation?
     @State private var isPreparingInvitation = false
     @State private var failure: String?
@@ -174,9 +175,8 @@ struct HouseholdScreen: View {
             SectionTitle("Ajustes").padding(.top, 28).padding(.bottom, 2)
             ListRow(title: "Nome da biblioteca") { edit(.library, current: library.info.name) }
             ListRow(title: "iCloud", value: cloudStatus)
-            ListRow(
-                title: "Chave do Claude",
-                value: ServerRecognizer.Configuration.bundled == nil ? "Não configurada" : "No servidor")
+            ListRow(title: "Chave do Claude", value: claudeStatus)
+                .task { serverStatus = await ServerStatus.check() }
             ShareLink(
                 item: CSVExport(snapshot: library.snapshot, layout: library.layout),
                 preview: SharePreview("Biblioteca em CSV")
@@ -192,6 +192,15 @@ struct HouseholdScreen: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.row)
+        }
+    }
+
+    private var claudeStatus: String {
+        switch serverStatus {
+        case nil: "Verificando"
+        case .ready: "No servidor"
+        case .notConfigured: "Não configurada"
+        case .unreachable: "Servidor sem resposta"
         }
     }
 

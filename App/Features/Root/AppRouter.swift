@@ -47,6 +47,7 @@ final class AppRouter {
     var isShowingBookcase: Bool { tab == .bookcase && path.isEmpty && !showsCovers }
 
     var showsTabBar: Bool {
+        if bookcase.opening != .finished { return false }
         if isShowingBookcase, bookcase.locatedBookID != nil { return false }
         switch path.last {
         case nil, .rarities, .group: return true

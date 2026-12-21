@@ -65,7 +65,9 @@ extension CloudSync: CKSyncEngineDelegate {
 
     private func sent(_ changes: CKSyncEngine.Event.SentRecordZoneChanges) {
         states.update { state in
-            for record in changes.savedRecords { state.systemFields[record.recordID.recordName] = record.systemFields }
+            for record in changes.savedRecords {
+                state.saved(record.recordID.recordName, systemFields: record.systemFields)
+            }
             for recordID in changes.deletedRecordIDs { state.systemFields[recordID.recordName] = nil }
         }
         changes.failedRecordSaves.forEach { recover($0.record.recordID, from: $0.error) }
@@ -93,6 +95,7 @@ extension CloudSync: CKSyncEngineDelegate {
             // The engine tries again by itself.
             break
         default:
+            states.update { $0.refused(id) }
             report(error)
         }
     }

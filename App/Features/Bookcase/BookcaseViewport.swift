@@ -9,7 +9,7 @@ struct BookcaseCamera: Equatable {
 
 /// Converts between the bookcase world and the screen, and keeps the camera inside the bookcase.
 ///
-/// Seen from afar the bookcase is stretched vertically so it fills the space between the title and the filters.
+/// Seen from afar the bookcase is stretched vertically so it fills the space between the title and the categories.
 /// The stretch disappears gradually as the camera gets closer.
 struct BookcaseViewport: Equatable {
     static let maximumZoom: CGFloat = 2.4
@@ -120,7 +120,7 @@ struct BookcaseViewport: Equatable {
 
     // MARK: - Interface fades
 
-    /// Opacity of the title and filters shown from afar.
+    /// Opacity of the title and categories shown from afar.
     func farOpacity(_ camera: BookcaseCamera) -> Double {
         1 - Double(min(1, max(0, (camera.zoom - minimumZoom * 1.236) / 0.14)))
     }

@@ -27,6 +27,11 @@ write_setting() {
 }$1 = $2" > "$secrets"
 }
 
+# Lets only this app use the server. Created once and kept with the other private values.
+ensure_app_token() {
+  [[ -n "$(read_setting FOLIUM_APP_TOKEN)" ]] || write_setting FOLIUM_APP_TOKEN "$(openssl rand -hex 32)"
+}
+
 server_host() {
   railway domain list --service "$service" --json 2>/dev/null \
     | grep -oE '[a-z0-9.-]+\.up\.railway\.app' | head -1 || true
