@@ -2,57 +2,66 @@ name: Build
 
 on:
   push:
+  pull_request:
   workflow_dispatch:
 
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
-  test:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: Server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Server/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  app:
     runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
-      - name: Versão do Xcode
-        run: xcodebuild -version
-
-      - name: Escolher um simulador de iPhone
-        id: sim
+      - name: Generate the project
         run: |
-          UDID=$(xcrun simctl list devices available -j | python3 -c "
-          import json, sys
-          data = json.load(sys.stdin)['devices']
-          for runtime in sorted(data, reverse=True):
-              if 'iOS' not in runtime:
-                  continue
-              for device in data[runtime]:
-                  if device['name'].startswith('iPhone'):
-                      print(device['udid'])
-                      sys.exit(0)
-          ")
-          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          brew install xcodegen
+          xcodegen generate
 
-      - name: Compilar e testar
+      - name: Check the formatting
+        run: swift format lint --strict --recursive App Tests
+
+      - name: Choose an iPhone simulator
+        id: simulator
+        run: |
+          udid=$(xcrun simctl list devices available --json | python3 -c "
+          import json, sys
+          devices = json.load(sys.stdin)['devices']
+          print(next(device['udid'] for runtime in sorted(devices, reverse=True) if 'iOS' in runtime
+                     for device in devices[runtime] if device['name'].startswith('iPhone')))")
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+
+      - name: Build and test
         run: |
           set -o pipefail
-          xcodebuild test \
-            -project Folium.xcodeproj \
-            -scheme Folium \
-            -destination "id=${{ steps.sim.outputs.udid }}" \
-            CODE_SIGNING_ALLOWED=NO \
-            | tee build.log | grep -E "error:|warning: unused|Test Case|Test Suite|Executed|\*\* " || true
-          grep -q "\*\* TEST SUCCEEDED \*\*" build.log
+          xcodebuild test -project Folium.xcodeproj -scheme Folium \
+            -destination "id=${{ steps.simulator.outputs.udid }}" \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|✘|Test run with|\*\* "
 
-      - name: Erros de compilação
+      - name: Keep the log
         if: failure()
-        run: |
-          grep -E "error:" build.log | sort -u | head -80 || true
-          tail -40 build.log
-
-      - name: Guardar o log
-        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: build-log

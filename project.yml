@@ -1,0 +1,99 @@
+name: Folium
+options:
+  bundleIdPrefix: com.dodopok
+  developmentLanguage: pt-BR
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "18.0"
+configFiles:
+  Debug: App/Config/Base.xcconfig
+  Release: App/Config/Base.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "2"
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: true
+    CODE_SIGN_STYLE: Automatic
+targets:
+  Folium:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes:
+          - Config/*.xcconfig
+          - Resources/Covers
+          - Resources/seed.json
+          - "Resources/Fonts/*.txt"
+      # Personal data. Optional, so a fresh clone still builds.
+      - path: App/Resources/Covers
+        type: folder
+        optional: true
+      - path: App/Resources/seed.json
+        optional: true
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dodopok.Folium
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    info:
+      path: App/Config/Info.plist
+      properties:
+        CFBundleDisplayName: Folium
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: pt-BR
+        CFBundleLocalizations: [pt-BR]
+        CKSharingSupported: true
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.books
+        NSCameraUsageDescription: O Folium usa a câmera para reconhecer capas, lombadas, códigos de barras e gibis.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        UIBackgroundModes: [remote-notification]
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIAppFonts:
+          - ArchivoNarrow-VF.ttf
+          - BarlowCondensed-Bold.ttf
+          - BarlowCondensed-SemiBold.ttf
+          - EBGaramond-VF.ttf
+          - LibreFranklin-VF.ttf
+          - Oswald-VF.ttf
+          - PlayfairDisplay-VF.ttf
+        FoliumServerHost: $(FOLIUM_SERVER_HOST)
+        FoliumAppToken: $(FOLIUM_APP_TOKEN)
+    entitlements:
+      path: App/Config/Folium.entitlements
+      properties:
+        aps-environment: development
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.dodopok.Folium]
+        com.apple.developer.icloud-services: [CloudKit]
+  FoliumTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: Folium
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dodopok.FoliumTests
+        GENERATE_INFOPLIST_FILE: true
+schemes:
+  Folium:
+    build:
+      targets:
+        Folium: all
+        FoliumTests: [test]
+    run:
+      config: Debug
+    test:
+      targets: [FoliumTests]
+      gatherCoverageData: true
+    archive:
+      config: Release

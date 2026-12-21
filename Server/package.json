@@ -1,0 +1,15 @@
+{
+  "name": "folium-server",
+  "version": "1.0.0",
+  "description": "Reads photos of books and comics with Claude, so the app never carries the API key.",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.24.0"
+  }
+}

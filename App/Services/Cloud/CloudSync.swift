@@ -1,0 +1,149 @@
+import CloudKit
+import Observation
+import os
+
+/// Keeps the library equal on both phones, through the iCloud of whoever created it.
+@MainActor @Observable
+final class CloudSync: LibrarySyncing, Sendable {
+    enum Status: Equatable {
+        /// Off by choice, as in tests and sample data.
+        case disabled
+        /// This phone is not signed in to iCloud.
+        case signedOut
+        case syncing
+        case upToDate
+        case waiting(String)
+    }
+
+    struct Partner: Equatable {
+        var name: String
+        var hasAccepted: Bool
+    }
+
+    static let containerID = "iCloud.com.dodopok.Folium"
+
+    var status = Status.disabled
+    var partner: Partner?
+    var share: CKShare?
+
+    var isGuest: Bool {
+        if case .guest = states.state.role { true } else { false }
+    }
+
+    @ObservationIgnored let library: LibraryStore
+    @ObservationIgnored let states: CloudStateStore
+    @ObservationIgnored private(set) var engine: CKSyncEngine?
+    @ObservationIgnored let logger = Logger(subsystem: "com.dodopok.Folium", category: "cloud")
+    @ObservationIgnored private let isEnabled: Bool
+    /// Created on first use, because it needs the iCloud entitlement.
+    @ObservationIgnored lazy var container = CKContainer(identifier: Self.containerID)
+
+    init(library: LibraryStore, states: CloudStateStore = CloudStateStore(), isEnabled: Bool = true) {
+        self.library = library
+        self.states = states
+        self.isEnabled = isEnabled
+        library.sync = self
+    }
+
+    var database: CKDatabase { isGuest ? container.sharedCloudDatabase : container.privateCloudDatabase }
+    var mapper: CloudRecordMapper { CloudRecordMapper(zoneID: (states.state.role ?? .owner).zoneID) }
+
+    // MARK: - Life cycle
+
+    /// Starts syncing the library that is open. Safe to call again whenever the app comes to the front.
+    func start() async {
+        guard isEnabled, library.isOpen, engine == nil else { return }
+        guard await isSignedIn() else {
+            status = .signedOut
+            return
+        }
+        let isFirstTime = states.state.role == nil
+        if isFirstTime { states.update { $0.role = .owner } }
+        startEngine()
+        if isFirstTime { uploadEverything() }
+        await refreshShare()
+    }
+
+    func isSignedIn() async -> Bool {
+        guard isEnabled else { return false }
+        return (try? await container.accountStatus()) == .available
+    }
+
+    func startEngine() {
+        let configuration = CKSyncEngine.Configuration(
+            database: database, stateSerialization: states.state.engine, delegate: self)
+        engine = CKSyncEngine(configuration)
+        status = .syncing
+    }
+
+    func stopEngine(forgetting forgetsState: Bool) {
+        engine = nil
+        if forgetsState { states.update { $0 = CloudState() } }
+    }
+
+    func uploadEverything() {
+        engine?.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: mapper.zoneID))])
+        enqueueSaves(library.allRecordIDs)
+    }
+
+    /// Library that already exists in this person's iCloud, from another phone or a previous installation.
+    func existingRole() async -> LibraryRole? {
+        guard await isSignedIn() else { return nil }
+        if let shared = try? await container.sharedCloudDatabase.allRecordZones().first {
+            return LibraryRole(joining: shared.zoneID)
+        }
+        let owned = try? await container.privateCloudDatabase.recordZone(for: LibraryRole.owner.zoneID)
+        return owned == nil ? nil : .owner
+    }
+
+    /// Opens an empty library here and downloads the one that is in iCloud.
+    func open(_ role: LibraryRole) async {
+        stopEngine(forgetting: true)
+        library.openEmptyLibrary()
+        states.update { $0.role = role }
+        startEngine()
+        do {
+            try await engine?.fetchChanges()
+        } catch {
+            report(error)
+        }
+        await refreshShare()
+    }
+
+    func syncNow() async {
+        guard let engine else { return await start() }
+        do {
+            try await engine.fetchChanges()
+            try await engine.sendChanges()
+        } catch {
+            report(error)
+        }
+    }
+
+    // MARK: - LibrarySyncing
+
+    func enqueueSaves(_ recordIDs: [String]) {
+        engine?.state.add(pendingRecordZoneChanges: recordIDs.map { .saveRecord(mapper.recordID(for: $0)) })
+    }
+
+    func enqueueDeletions(_ recordIDs: [String]) {
+        engine?.state.add(pendingRecordZoneChanges: recordIDs.map { .deleteRecord(mapper.recordID(for: $0)) })
+    }
+
+    func report(_ error: Error) {
+        logger.error("\(error.localizedDescription, privacy: .public)")
+        status = .waiting(CloudErrorMessage.text(for: error))
+    }
+}
+
+/// What the household screen says when iCloud does not answer.
+enum CloudErrorMessage {
+    static func text(for error: Error) -> String {
+        switch (error as? CKError)?.code {
+        case .networkFailure, .networkUnavailable: "Sem internet"
+        case .notAuthenticated: "iCloud desligado neste iPhone"
+        case .quotaExceeded: "Sem espaço no iCloud"
+        default: "Nova tentativa em breve"
+        }
+    }
+}
