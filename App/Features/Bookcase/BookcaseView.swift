@@ -6,7 +6,7 @@ final class BookcaseView: UIView {
     var onSelectBook: (String) -> Void = { _ in }
     var onSelectEmptyShelf: (ShelfID) -> Void = { _ in }
 
-    /// Vertical band left free by the title and the filters.
+    /// Vertical band left free by the title and the categories.
     var farBand: ClosedRange<CGFloat> = 220...627 {
         didSet { if farBand != oldValue { updateViewport() } }
     }
@@ -14,7 +14,7 @@ final class BookcaseView: UIView {
     private(set) var viewport = BookcaseViewport(size: CGSize(width: 390, height: 844), farBand: 220...627)
     var camera = BookcaseCamera(x: 0, y: 0, zoom: 0) { didSet { cameraChanged() } }
 
-    private let world = CALayer()
+    let world = CALayer()
     private let selectionRing = CALayer()
     private(set) var shelfLayers: [ShelfID: ShelfLayer] = [:]
     private var pileLayers: [PileLayer] = []
@@ -108,12 +108,35 @@ final class BookcaseView: UIView {
         updateDetail()
     }
 
+    func forEachBookLayer(_ body: (String, SpineLayer) -> Void) {
+        for (id, location) in locations { body(id, location.layer) }
+    }
+
     /// Lights up some books and fades the others. `located` also gets a ring around it.
     func highlight(_ ids: Set<String>?, located: String?) {
         guard ids != highlightedIDs || located != locatedID else { return }
+        let isNewSelection = ids != nil && ids != highlightedIDs
         highlightedIDs = ids
         locatedID = located
         updateHighlight(animated: true)
+        if isNewSelection { hopHighlightedBooks() }
+    }
+
+    /// The books that light up jump a little, one after the other from left to right.
+    private func hopHighlightedBooks() {
+        guard !UIAccessibility.isReduceMotionEnabled else { return }
+        let start = CACurrentMediaTime()
+        for id in highlightedIDs ?? [] {
+            guard let layer = locations[id]?.layer else { continue }
+            let x = layer.convert(layer.bounds, to: world).midX
+            let hop = CAKeyframeAnimation(keyPath: "transform.translation.y")
+            hop.values = [0, -16, 0, -4, 0]
+            hop.keyTimes = [0, 0.35, 0.7, 0.85, 1]
+            hop.calculationMode = .cubic
+            hop.duration = 0.5
+            hop.beginTime = start + 0.35 * Double(x / BookcaseWorld.size.width)
+            layer.add(hop, forKey: "hop")
+        }
     }
 
     private func updateHighlight(animated: Bool) {

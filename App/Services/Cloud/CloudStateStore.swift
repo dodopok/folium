@@ -26,6 +26,22 @@ struct CloudState: Codable {
     var engine: CKSyncEngine.State.Serialization?
     /// CloudKit's own fields of each record, needed to save over the version that is on the server.
     var systemFields: [String: Data] = [:]
+    /// Records that iCloud refused. The engine forgets them, so they are sent again the next time the app opens.
+    var refusedIDs: Set<String>? = []
+
+    /// Notes the result of a save. Every record is either on the server or waiting for another try.
+    mutating func saved(_ id: String, systemFields fields: Data) {
+        systemFields[id] = fields
+        refusedIDs?.remove(id)
+    }
+
+    mutating func refused(_ id: String) { refusedIDs = (refusedIDs ?? []).union([id]) }
+
+    /// Takes the records that deserve another try.
+    mutating func takeRefused() -> [String] {
+        defer { refusedIDs = [] }
+        return (refusedIDs ?? []).sorted()
+    }
 }
 
 final class CloudStateStore {

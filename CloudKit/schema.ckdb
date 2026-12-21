@@ -1,0 +1,12 @@
+// What the app stores in iCloud. Every book, photo, shelf and collection is one Item in the private zone "Library".
+// Kept in step with App/Services/Cloud/CloudRecordMapper.swift.
+DEFINE SCHEMA
+
+    RECORD TYPE Item (
+        kind STRING,
+        payload BYTES,
+        photo ASSET,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );

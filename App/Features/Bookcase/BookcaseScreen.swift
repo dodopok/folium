@@ -41,10 +41,10 @@ struct BookcaseScreen: View {
     /// Distances of the approved design, from the top of the header and from the bottom of the screen.
     private enum Metrics {
         static let headerInset: CGFloat = 2
-        static let bookcaseTop: CGFloat = 150
-        static let bookcaseBottom: CGFloat = 217
-        static let moduleNames: CGFloat = 212
-        static let filters: CGFloat = 178
+        static let bookcaseTop: CGFloat = 146
+        static let bookcaseBottom: CGFloat = 250
+        static let moduleNames: CGFloat = 245
+        static let categories: CGFloat = 208
     }
 
     var body: some View {
@@ -66,21 +66,34 @@ struct BookcaseScreen: View {
                 ZStack(alignment: .topLeading) {
                     LibraryHeader(caption: caption).padding(.top, top)
                     moduleNames.offset(y: height - Metrics.moduleNames)
-                    BookcaseFilters().offset(y: height - Metrics.filters)
+                    BookcaseCategories().offset(y: height - Metrics.categories)
                 }
                 .opacity(state.farOpacity)
                 .allowsHitTesting(state.farOpacity > 0.5)
                 .accessibilityHidden(state.farOpacity < 0.5)
+                .opacity(state.opening == .finished ? 1 : 0)
+                .offset(y: state.opening == .finished ? 0 : 10)
 
                 BookcaseBottomOverlay()
                     .frame(maxHeight: .infinity, alignment: .bottom)
                     .padding(.horizontal, 12)
                     .padding(.bottom, 22)
+                if state.opening == .title { openingTitle }
             }
             .frame(width: geometry.size.width, height: height)
             .ignoresSafeArea()
         }
         .ignoresSafeArea(.keyboard)
+        .task { await router.bookcase.playOpening() }
+    }
+
+    private var openingTitle: some View {
+        Text("Folium")
+            .font(.system(size: 54, weight: .bold))
+            .tracking(-1.8)
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .transition(.opacity.combined(with: .scale(scale: 1.12)))
     }
 
     private func farBand(top: CGFloat, height: CGFloat) -> ClosedRange<CGFloat> {

@@ -29,7 +29,11 @@ extension BookcaseView: UIGestureRecognizerDelegate {
 
     /// Any touch stops the camera, like catching a page that is still sliding.
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        animator.stop()
+        if state.opening == .books {
+            state.finishOpening()
+        } else {
+            animator.stop()
+        }
         super.touchesBegan(touches, with: event)
     }
 

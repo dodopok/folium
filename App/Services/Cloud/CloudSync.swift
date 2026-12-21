@@ -60,7 +60,7 @@ final class CloudSync: LibrarySyncing, Sendable {
         let isFirstTime = states.state.role == nil
         if isFirstTime { states.update { $0.role = .owner } }
         startEngine()
-        if isFirstTime { uploadEverything() }
+        if isFirstTime { uploadEverything() } else { retryRefusedRecords() }
         await refreshShare()
     }
 
@@ -112,12 +112,20 @@ final class CloudSync: LibrarySyncing, Sendable {
 
     func syncNow() async {
         guard let engine else { return await start() }
+        retryRefusedRecords()
         do {
             try await engine.fetchChanges()
             try await engine.sendChanges()
         } catch {
             report(error)
         }
+    }
+
+    private func retryRefusedRecords() {
+        guard states.state.refusedIDs?.isEmpty == false else { return }
+        var refused: [String] = []
+        states.update { refused = $0.takeRefused() }
+        enqueueSaves(refused)
     }
 
     // MARK: - LibrarySyncing

@@ -56,11 +56,26 @@ extension CATransaction {
 enum BookcaseDrawing {
     static let queue = DispatchQueue(
         label: "com.dodopok.folium.bookcase", qos: .userInitiated, attributes: .concurrent)
+    private static let pending = DispatchGroup()
 
     static func render<Output>(_ draw: @escaping () -> Output, then show: @escaping (Output) -> Void) {
+        pending.enter()
         queue.async {
             let output = draw()
-            DispatchQueue.main.async { show(output) }
+            DispatchQueue.main.async {
+                show(output)
+                pending.leave()
+            }
+        }
+    }
+
+    /// Waits until everything requested so far is on screen, or until the time runs out.
+    static func waitUntilIdle(timeout: Double) async {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                _ = pending.wait(timeout: .now() + timeout)
+                continuation.resume()
+            }
         }
     }
 }

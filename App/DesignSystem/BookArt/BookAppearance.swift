@@ -130,6 +130,17 @@ enum BookTone: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The book that best represents each colour.
+    static func examples(in books: [Book]) -> [BookTone: Book] {
+        var closest: [BookTone: (book: Book, distance: CGFloat)] = [:]
+        for book in books {
+            let look = BookAppearance(book), tone = look.tone
+            let distance = RGB(hex: look.background).distance(to: RGB(hex: tone.hex))
+            if distance < closest[tone]?.distance ?? .infinity { closest[tone] = (book, distance) }
+        }
+        return closest.mapValues(\.book)
+    }
+
     init(_ color: RGB) {
         let brightest = max(color.red, color.green, color.blue)
         let range = brightest - min(color.red, color.green, color.blue)

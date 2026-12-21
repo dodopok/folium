@@ -21,7 +21,33 @@ final class BookcaseState {
     /// Where the touched spine was, so the cover grows from there.
     var transitionSource = CGRect.zero
 
+    private(set) var opening = BookcaseOpening.Phase.title
+
     @ObservationIgnored weak var view: BookcaseView?
+
+    /// Plays once each time the app starts, over the bookcase that is already in place.
+    func playOpening() async {
+        guard opening == .title else { return }
+        guard let view, !UIAccessibility.isReduceMotionEnabled else {
+            withAnimation(.easeOut(duration: 0.3)) { opening = .finished }
+            return
+        }
+        view.prepareOpening()
+        async let minimumTime: Void? = try? Task.sleep(for: .seconds(BookcaseOpening.minimumTitleDuration))
+        await BookcaseDrawing.waitUntilIdle(timeout: BookcaseOpening.maximumTitleDuration)
+        _ = await minimumTime
+        withAnimation(.easeOut(duration: 0.3)) { opening = .books }
+        view.playOpening()
+        try? await Task.sleep(for: .seconds(BookcaseOpening.interfaceDelay))
+        guard opening == .books else { return }
+        Haptics.light()
+        withAnimation(.sheet) { opening = .finished }
+    }
+
+    func finishOpening() {
+        withAnimation(.sheet) { opening = .finished }
+        view?.finishOpening()
+    }
 
     func clearSelection() {
         locatedBookID = nil

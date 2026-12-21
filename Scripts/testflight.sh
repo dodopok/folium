@@ -6,15 +6,13 @@
 set -euo pipefail
 source "${0:A:h}/lib/common.sh"
 
-require xcodegen xcodebuild
+require xcodegen xcodebuild openssl
 [[ -n "$(read_setting DEVELOPMENT_TEAM)" ]] || fail "Falta DEVELOPMENT_TEAM em App/Config/Secrets.xcconfig"
 
 destination="upload"
-if [[ "${1:-}" == "--check" ]]; then
-  destination="export"
-elif [[ -z "$(read_setting FOLIUM_APP_TOKEN)" ]]; then
-  fail "Guarde a chave do Claude primeiro (Scripts/set-claude-key.sh), para esta versão já sair com o servidor."
-fi
+[[ "${1:-}" == "--check" ]] && destination="export"
+# The app reads photos on the phone until Scripts/set-claude-key.sh turns the server on.
+ensure_app_token
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT

@@ -68,14 +68,26 @@ Scripts/deploy-server.sh
 Scripts/set-claude-key.sh
 ```
 
-The second script asks for the key without showing it and sends it straight to Railway. Generate and build the app
-again afterwards, so that it includes the address and the token.
+The second script asks for the key without showing it and sends it straight to Railway. Versions sent with
+`Scripts/testflight.sh` already include the address and the token, so they start using the server right away.
 
 To send a version to TestFlight, with the Apple account that is signed in to Xcode:
 
 ```bash
 Scripts/testflight.sh
 ```
+
+### iCloud in production
+
+TestFlight uses the production environment of CloudKit, which only accepts record types that were deployed to it. The
+types `Item` and `cloudkit.share` were deployed on 2026-12-21. When `CloudKit/schema.ckdb` changes, in the
+[CloudKit Console](https://icloud.developer.apple.com):
+
+1. Import the file in Development. Importing replaces the types there, so share any private zone afterwards to have
+   `cloudkit.share` created again.
+2. Use "Deploy Schema Changes" to copy the schema to Production. Types and fields cannot be removed after that.
+
+Records that iCloud refused are sent again the next time the app opens.
 
 Without the server, the app still reads barcodes, covers and spines on the device, with less accuracy on hard photos.
 

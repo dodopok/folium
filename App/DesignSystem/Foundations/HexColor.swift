@@ -13,6 +13,10 @@ struct RGB: Equatable {
 
     /// Perceived brightness from 0 to 1.
     var luminance: CGFloat { 0.299 * red + 0.587 * green + 0.114 * blue }
+
+    func distance(to other: RGB) -> CGFloat {
+        hypot(hypot(red - other.red, green - other.green), blue - other.blue)
+    }
 }
 
 extension UIColor {
