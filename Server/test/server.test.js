@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { test } from "node:test";
+import { setTimeout } from "node:timers/promises";
 
 import Anthropic from "@anthropic-ai/sdk";
 
@@ -74,9 +75,47 @@ test("refuses bad requests before calling Claude", async (t) => {
 
 test("stops at the daily limit", async (t) => {
   const { identify } = await start(t, fakeClient(bookAnswer), { limit: 1 });
+  assert.equal((await identify({ kind: "book", image: jpeg(10, 10) })).status, 200);
+  assert.equal((await identify({ kind: "book", image: jpeg(20, 20) })).status, 429);
+});
+
+test("a photo sent again gets the reading already under way", async (t) => {
+  const client = fakeClient(bookAnswer);
+  const answer = Promise.withResolvers();
+  const { stream } = client.beta.messages;
+  client.beta.messages.stream = (request) => {
+    const { finalMessage } = stream(request);
+    return { finalMessage: () => answer.promise.then(finalMessage) };
+  };
+  const { url, identify, lines } = await start(t, client, { limit: 1 });
   const body = { kind: "book", image: jpeg(10, 10) };
-  assert.equal((await identify(body)).status, 200);
-  assert.equal((await identify(body)).status, 429);
+  const lost = new AbortController();
+  const first = fetch(`${url}/v1/identify`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${TOKEN}` },
+    body: JSON.stringify(body),
+    signal: lost.signal,
+  });
+  while (client.requests.length === 0) await setTimeout(5);
+  lost.abort();
+  await assert.rejects(first);
+  const again = identify(body);
+  await setTimeout(50);
+  answer.resolve();
+  assert.deepEqual(await (await again).json(), bookAnswer);
+  assert.deepEqual(await (await identify(body)).json(), bookAnswer);
+  assert.equal(client.requests.length, 1);
+  assert.ok(lines.some((line) => line.endsWith("client_gone")));
+  assert.equal((await identify({ ...body, image: jpeg(20, 20) })).status, 429, "another photo is another reading");
+});
+
+test("a photo that failed is read again", async (t) => {
+  const client = fakeClient(bookAnswer, { error: new Error("x") });
+  const { identify } = await start(t, client);
+  const body = { kind: "book", image: jpeg(10, 10) };
+  assert.equal((await identify(body)).status, 500);
+  assert.equal((await identify(body)).status, 500);
+  assert.equal(client.requests.length, 2);
 });
 
 test("without a key or a token it answers 503", async (t) => {

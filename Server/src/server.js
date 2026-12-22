@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 
 import { requireAppToken } from "./auth.js";
 import { HttpError } from "./httpError.js";
+import { RecentReadings } from "./recentReadings.js";
 
 /** A photo at the largest size Claude can see is well below this. */
 const MAX_BODY_BYTES = 12 * 1024 * 1024;
@@ -11,17 +12,20 @@ const MAX_BODY_BYTES = 12 * 1024 * 1024;
  *   appToken: string,
  *   reader: import("./photoReader.js").PhotoReader,
  *   limiter: import("./dailyLimiter.js").DailyLimiter,
+ *   recent?: RecentReadings,
  *   log?: (line: string) => void,
  * }} dependencies
  */
-export function createApp({ appToken, reader, limiter, log = console.log }) {
+export function createApp({ appToken, reader, limiter, recent = new RecentReadings(), log = console.log }) {
   const routes = {
     "GET /health": async () => ({ ok: true, configured: Boolean(appToken) && reader.isConfigured }),
     "POST /v1/identify": async (request) => {
       requireAppToken(request.headers.authorization, appToken);
       const { kind, image } = await readJSON(request);
-      limiter.consume();
-      return reader.read(kind, image);
+      return recent.get(kind, image, async () => {
+        limiter.consume();
+        return reader.read(kind, image);
+      });
     },
   };
 
@@ -41,6 +45,8 @@ export function createApp({ appToken, reader, limiter, log = console.log }) {
       body = { error: known ? error.code : "internal_error" };
       note = known ? ` ${error.code}` : ` ${error.name}`;
     }
+    // The reading is done, but nobody is there to receive it. The phone may still come back for it.
+    if (response.destroyed) note += " client_gone";
     // Neither the photo nor what was read from it goes to the log.
     if (path !== "/health") log(`${route} ${status} ${Math.round(performance.now() - startedAt)}ms${note}`);
     send(response, status, body);

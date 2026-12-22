@@ -127,7 +127,12 @@ private struct BookCameraScreen: View {
             }
         }
         .onAppear(perform: connectCamera)
-        .onDisappear { reading?.cancel() }
+        .onDisappear {
+            reading?.cancel()
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
+        // A shelf takes longer to read than the phone takes to lock itself.
+        .onChange(of: isReading) { UIApplication.shared.isIdleTimerDisabled = isReading }
         .onChange(of: mode) {
             failure = nil
             connectCamera()
@@ -174,7 +179,7 @@ private struct BookCameraScreen: View {
     }
 
     private var statusText: String {
-        if isReading { return mode == .shelf ? "Lendo as lombadas" : "Reconhecendo o livro" }
+        if isReading { return mode == .shelf ? "Lendo as lombadas, leva cerca de 1 minuto" : "Reconhecendo o livro" }
         if let failure { return failure }
         if mode == .shelf { return "Enquadre a prateleira inteira" }
         return switch camera.coverState {

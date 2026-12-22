@@ -30,6 +30,9 @@ struct StubMetadata: BookMetadataService {
 final class StubURLProtocol: URLProtocol {
     typealias Handler = @Sendable (URLRequest, Data) -> (status: Int, body: String)
 
+    /// Answer this status to drop the connection.
+    static let connectionLost = -1
+
     private static let lock = NSLock()
     nonisolated(unsafe) private static var handlers: [String: Handler] = [:]
 
@@ -52,6 +55,10 @@ final class StubURLProtocol: URLProtocol {
             return
         }
         let (status, body) = handler(request, request.httpBodyStream.map(Self.read) ?? request.httpBody ?? Data())
+        if status == Self.connectionLost {
+            client?.urlProtocol(self, didFailWithError: URLError(.networkConnectionLost))
+            return
+        }
         let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: Data(body.utf8))
