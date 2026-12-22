@@ -102,19 +102,27 @@ final class ShelfLayer: CALayer {
         hasher.combine(shelf.isConfirmed)
         hasher.combine(shelf.monicaJovemIssues)
         hasher.combine(shelf.classicComicCount)
-        for id in shelf.spines.map(\.bookID) + shelf.flatBookIDs { hasher.combine(books[id]?.updatedAt) }
+        for id in shelf.spines.map(\.bookID) + shelf.flatBookIDs {
+            hasher.combine(books[id]?.updatedAt)
+            hasher.combine(books[id].map(PhotoStore.shared.hasSpine))
+        }
         return hasher.finalize()
     }
 
     /// Books on the right, one on top of the other. `books` goes from bottom to top.
     private func addFlatBooks(_ books: [Book]) {
         guard !books.isEmpty else { return }
-        let height = min(17, 120 / CGFloat(books.count))
+        let widths = books.indices.map { 100 - CGFloat($0 * 5 % 13) }
+        let natural = zip(books, widths).map { book, width in
+            book.measuredProportion.map { min(34, max(6, CGFloat($0) * width)) } ?? 17
+        }
+        let scale = min(1, 120 / natural.reduce(0, +))
+        var y = BookcaseLayout.shelfHeight
         for (index, book) in books.enumerated() {
-            let width = 100 - CGFloat(index * 5 % 13)
+            let width = widths[index], height = natural[index] * scale
+            y -= height
             let layer = SpineLayer()
-            layer.frame = CGRect(
-                x: 258, y: BookcaseLayout.shelfHeight - height * CGFloat(index + 1), width: width, height: height)
+            layer.frame = CGRect(x: 258, y: y, width: width, height: height)
             addSublayer(layer)
             bookLayers[book.id] = layer
             BookcaseDrawing.render {

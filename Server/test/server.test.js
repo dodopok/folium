@@ -9,7 +9,16 @@ import { DailyLimiter } from "../src/dailyLimiter.js";
 import { PhotoReader } from "../src/photoReader.js";
 import { readings } from "../src/readings.js";
 import { createApp } from "../src/server.js";
-import { bookAnswer, comicAnswer, fakeClient, jpeg, listen, serverSentEvents, streamedAnswer } from "./support.js";
+import {
+  bookAnswer,
+  comicAnswer,
+  fakeClient,
+  jpeg,
+  listen,
+  serverSentEvents,
+  spineAnswer,
+  streamedAnswer,
+} from "./support.js";
 
 const TOKEN = "family-token";
 
@@ -52,11 +61,12 @@ test("identifies a book", async (t) => {
 });
 
 test("converts shelf coordinates at the size Claude sees", async (t) => {
-  const spine = { title: "A", author: "", publisher: "", isLyingFlat: false, readsUpwards: true, isLegible: true };
-  const client = fakeClient({ spines: [{ left: 0, top: 0, right: 500, bottom: 700, ...spine }] });
+  const corners = [[0, 0], [500, 0], [500, 700], [0, 700]];
+  const client = fakeClient({ spines: [spineAnswer(corners)] });
   const { identify } = await start(t, client);
   const { spines } = await (await identify({ kind: "shelf", image: jpeg(1000, 1400) })).json();
   assert.deepEqual(spines[0].box, [0, 0, 0.5, 0.5]);
+  assert.deepEqual(spines[0].corners, [[0, 0], [0.5, 0], [0.5, 0.5], [0, 0.5]]);
   assert.match(client.requests[0].messages[0].content[1].text, /1000 pixels wide and 1400 pixels high/);
 });
 

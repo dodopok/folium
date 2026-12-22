@@ -75,6 +75,29 @@ export async function listen(t, server) {
   return `http://127.0.0.1:${server.address().port}`;
 }
 
+/** A spine as Claude describes it. `corners` goes clockwise from the top left, in pixels. */
+export function spineAnswer(corners, fields = {}) {
+  const [topLeft, topRight, bottomRight, bottomLeft] = corners;
+  return {
+    topLeftX: topLeft[0],
+    topLeftY: topLeft[1],
+    topRightX: topRight[0],
+    topRightY: topRight[1],
+    bottomRightX: bottomRight[0],
+    bottomRightY: bottomRight[1],
+    bottomLeftX: bottomLeft[0],
+    bottomLeftY: bottomLeft[1],
+    title: "A",
+    author: "",
+    publisher: "",
+    isLyingFlat: false,
+    readsUpwards: true,
+    isLegible: true,
+    isCovered: false,
+    ...fields,
+  };
+}
+
 export const bookAnswer = {
   found: true,
   title: "Um Título",

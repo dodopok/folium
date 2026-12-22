@@ -111,6 +111,8 @@ extension BookcaseLayout {
     private static let monicaJovemWidth: CGFloat = 176
     private static let leaningGap: CGFloat = 24
     private static let tallestSpine: CGFloat = 126
+    /// Boxed sets can show their front instead of a spine.
+    private static let widestSpine: CGFloat = 90
 
     private static func arrange(
         placed: [Book], provisional: [Book], shelfID: ShelfID, isConfirmed: Bool, comics: [Comic]
@@ -166,12 +168,18 @@ extension BookcaseLayout {
         _ books: [Book], shelfID: ShelfID, availableWidth: CGFloat, isConfirmed: Bool
     ) -> [CGFloat] {
         let natural = books.map { book -> CGFloat in
+            if let proportion = book.measuredProportion {
+                let height = spineHeight(book, shelfID: shelfID, isConfirmed: isConfirmed)
+                return min(widestSpine, CGFloat(proportion) * height)
+            }
             if isConfirmed, let thickness = book.measuredThickness {
                 return min(60, max(5, CGFloat(thickness) * shelfWidth))
             }
             return CGFloat(10 + stableHash(book.artSeed, salt: 1) % 11)
         }
-        let maximumScale: CGFloat = thickVolumeShelves.contains(shelfID) ? 2.1 : 1.6
+        // Real spines would look inflated, so a shelf that has them may end before the right side.
+        let hasRealSpines = books.contains { $0.measuredProportion != nil }
+        let maximumScale: CGFloat = hasRealSpines ? 1.15 : thickVolumeShelves.contains(shelfID) ? 2.1 : 1.6
         let scale = min(availableWidth / natural.reduce(0, +), maximumScale)
         let widths = natural.map { max(8, $0 * scale) }
         let total = widths.reduce(0, +)

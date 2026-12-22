@@ -33,6 +33,26 @@ struct LibraryStoreTests {
         #expect(sync.deletions == ["book.1", "photo.\(photo)"])
     }
 
+    @Test func `a new spine photo replaces the one before`() throws {
+        let store = TestSupport.store([.sample("1")])
+        let sync = SyncSpy()
+        store.sync = sync
+        var book = try #require(store.book("book.1"))
+        store.setSpinePhoto(TestSupport.image(.blue), of: &book)
+        let first = try #require(book.spinePhotoID)
+        store.setSpinePhoto(TestSupport.image(.red), of: &book)
+        store.save(book)
+        #expect(!FileManager.default.fileExists(atPath: store.photos.url(for: first).path))
+        #expect(sync.deletions == ["photo.\(first)"])
+        #expect(store.photos.hasSpine(of: book))
+        #expect(store.allRecordIDs.contains("photo.\(book.spinePhotoID!)"))
+        #expect(book.spineColors != nil)
+
+        store.removeSpinePhoto(of: book.id)
+        #expect(store.book(book.id)?.spinePhotoID == nil)
+        #expect(!store.photos.hasSpine(of: book))
+    }
+
     @Test func `prominent authors need four books`() {
         let books =
             (0..<5).map { Book.sample("a\($0)", author: "Ana Lima, Outro Nome") }

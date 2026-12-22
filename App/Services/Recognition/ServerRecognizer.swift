@@ -121,6 +121,9 @@ private struct ShelfResponse: Decodable {
     struct Spine: Decodable {
         /// Left, top, right and bottom, from 0 to 1.
         var box: [Double]
+        /// Clockwise from the top left. A server from before this field only sends the box.
+        var corners: [[Double]]?
+        var isCovered: Bool?
         var title, author, publisher: String
         var isLyingFlat, isLegible, readsUpwards: Bool
 
@@ -128,6 +131,7 @@ private struct ShelfResponse: Decodable {
             guard box.count == 4, box[2] > box[0], box[3] > box[1] else { return nil }
             return RecognizedSpine(
                 box: CGRect(x: box[0], y: box[1], width: box[2] - box[0], height: box[3] - box[1]),
+                corners: corners.flatMap(PhotoCorners.init), isCovered: isCovered ?? false,
                 title: title.trimmed, author: author.trimmed, publisher: publisher.trimmed,
                 isLyingFlat: isLyingFlat, isLegible: isLegible,
                 direction: isLyingFlat ? .horizontal : readsUpwards ? .bottomToTop : .topToBottom)

@@ -169,6 +169,25 @@ final class LibraryStore {
         sync?.enqueueDeletions([RecordKind.photo.makeID(id)])
     }
 
+    /// Longest side of a stored spine: sharp with the bookcase at its closest, and still a small file.
+    private static let spineLongestSide: CGFloat = 900
+
+    /// Stores the real spine and takes its colours. The book still has to be saved.
+    func setSpinePhoto(_ image: UIImage, of book: inout Book) {
+        guard let id = addPhoto(image, longestSide: Self.spineLongestSide) else { return }
+        if let previous = book.spinePhotoID { deletePhoto(previous) }
+        book.spinePhotoID = id
+        book.spineColors = SpinePalette.colors(from: image) ?? book.spineColors
+    }
+
+    /// Goes back to the drawn spine.
+    func removeSpinePhoto(of bookID: String) {
+        guard var book = book(bookID), let photoID = book.spinePhotoID else { return }
+        deletePhoto(photoID)
+        book.spinePhotoID = nil
+        save(book)
+    }
+
     /// Photos that arrived from the other phone.
     func importPhotos(_ files: [(id: String, file: URL)]) {
         guard !files.isEmpty else { return }

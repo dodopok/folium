@@ -28,6 +28,10 @@ struct RecognizedBook: Equatable {
 struct RecognizedSpine: Equatable {
     /// Position in the photo, from 0 to 1, with the origin at the top left.
     var box: CGRect
+    /// Exact outline of the spine, which may lean. The phone alone only finds the text, not the outline.
+    var corners: PhotoCorners?
+    /// Something in front hides part of the spine.
+    var isCovered = false
     var title = ""
     var author = ""
     var publisher = ""
