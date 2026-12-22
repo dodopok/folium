@@ -64,7 +64,8 @@ struct ServerRecognizer: Recognizer {
         }
         var request = URLRequest(url: configuration.baseURL.appendingPathComponent("v1/identify"))
         request.httpMethod = "POST"
-        request.timeoutInterval = kind == .shelf ? 120 : 45
+        // Nothing comes back until the whole photo is read, and a full shelf can take minutes.
+        request.timeoutInterval = kind == .shelf ? 240 : 45
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer \(configuration.token)", forHTTPHeaderField: "Authorization")
         request.httpBody = try JSONEncoder().encode(Request(kind: kind, image: jpeg.base64EncodedString()))

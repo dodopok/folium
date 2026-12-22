@@ -106,7 +106,10 @@ private struct BookCameraScreen: View {
                 .overlay {
                     if let frozenPhoto {
                         Color.black.overlay {
-                            Image(uiImage: frozenPhoto).resizable().aspectRatio(contentMode: .fill).opacity(0.6)
+                            let isWide = frozenPhoto.size.width > frozenPhoto.size.height
+                            Image(uiImage: frozenPhoto).resizable()
+                                .aspectRatio(contentMode: isWide ? .fit : .fill)
+                                .opacity(0.6)
                         }
                         .allowsHitTesting(false)
                         .transition(.opacity)

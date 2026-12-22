@@ -10,7 +10,7 @@ export class PhotoReader {
   #model;
 
   /**
-   * @param {{ beta: { messages: { create: Function } } } | null} client `null` while there is no key
+   * @param {{ beta: { messages: { stream: Function } } } | null} client `null` while there is no key
    * @param {string} model
    */
   constructor(client, model) {
@@ -39,7 +39,8 @@ export class PhotoReader {
 
   async #ask(reading, data, size) {
     try {
-      return await this.#client.beta.messages.create({
+      // Streamed because the SDK refuses to wait for an answer as long as a whole shelf in a single response.
+      const stream = this.#client.beta.messages.stream({
         model: this.#model,
         max_tokens: reading.maxTokens,
         output_config: {
@@ -59,6 +60,7 @@ export class PhotoReader {
           },
         ],
       });
+      return await stream.finalMessage();
     } catch (error) {
       throw translate(error);
     }

@@ -18,14 +18,53 @@ export function fakeClient(answer, { stopReason = "end_turn", error } = {}) {
     requests,
     beta: {
       messages: {
-        async create(request) {
+        stream(request) {
           requests.push(request);
-          if (error) throw error;
-          return { stop_reason: stopReason, content: [{ type: "text", text: JSON.stringify(answer) }] };
+          return {
+            async finalMessage() {
+              if (error) throw error;
+              return { stop_reason: stopReason, content: [{ type: "text", text: JSON.stringify(answer) }] };
+            },
+          };
         },
       },
     },
   };
+}
+
+/** The events the API streams for an answer with some thinking and then one text. */
+export function streamedAnswer(answer) {
+  const text = JSON.stringify(answer);
+  const half = Math.floor(text.length / 2);
+  const events = [
+    {
+      type: "message_start",
+      message: {
+        id: "msg_test",
+        type: "message",
+        role: "assistant",
+        model: "claude-opus-5-6",
+        content: [],
+        stop_reason: null,
+        stop_sequence: null,
+        usage: { input_tokens: 1, output_tokens: 1 },
+      },
+    },
+    { type: "content_block_start", index: 0, content_block: { type: "thinking", thinking: "", signature: "" } },
+    { type: "content_block_delta", index: 0, delta: { type: "signature_delta", signature: "x" } },
+    { type: "content_block_stop", index: 0 },
+    { type: "content_block_start", index: 1, content_block: { type: "text", text: "" } },
+    { type: "content_block_delta", index: 1, delta: { type: "text_delta", text: text.slice(0, half) } },
+    { type: "content_block_delta", index: 1, delta: { type: "text_delta", text: text.slice(half) } },
+    { type: "content_block_stop", index: 1 },
+    { type: "message_delta", delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 9 } },
+    { type: "message_stop" },
+  ];
+  return serverSentEvents(events);
+}
+
+export function serverSentEvents(events) {
+  return events.map((event) => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`).join("");
 }
 
 /** Starts a server on a free port for the length of one test. */
@@ -45,4 +84,13 @@ export const bookAnswer = {
   year: "1998",
   isbn: "",
   confidence: "high",
+};
+
+export const comicAnswer = {
+  found: true,
+  series: "Uma Revista",
+  number: 12,
+  alternatives: [72],
+  confidence: "medium",
+  isMonicaJovem: false,
 };

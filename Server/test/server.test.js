@@ -6,8 +6,9 @@ import Anthropic from "@anthropic-ai/sdk";
 
 import { DailyLimiter } from "../src/dailyLimiter.js";
 import { PhotoReader } from "../src/photoReader.js";
+import { readings } from "../src/readings.js";
 import { createApp } from "../src/server.js";
-import { bookAnswer, fakeClient, jpeg, listen } from "./support.js";
+import { bookAnswer, comicAnswer, fakeClient, jpeg, listen, serverSentEvents, streamedAnswer } from "./support.js";
 
 const TOKEN = "family-token";
 
@@ -103,36 +104,46 @@ test("unexpected failures do not leak details", async (t) => {
 /** The real SDK against a local stand-in for the API: checks what actually goes over the wire. */
 async function startWithRealClient(t, status, payload) {
   const received = [];
+  const isStream = typeof payload === "string";
   const upstream = createServer(async (request, response) => {
     const chunks = [];
     for await (const chunk of request) chunks.push(chunk);
     received.push({ headers: request.headers, body: JSON.parse(Buffer.concat(chunks).toString()) });
-    response.writeHead(status, { "Content-Type": "application/json" });
-    response.end(JSON.stringify(payload));
+    response.writeHead(status, { "Content-Type": isStream ? "text/event-stream" : "application/json" });
+    response.end(isStream ? payload : JSON.stringify(payload));
   });
   const baseURL = await listen(t, upstream);
   const client = new Anthropic({ apiKey: "test-key", baseURL, maxRetries: 0 });
   return { received, ...(await start(t, client)) };
 }
 
-test("the SDK sends the schema, the effort and the fallback", async (t) => {
-  const { received, identify } = await startWithRealClient(t, 200, {
-    type: "message",
-    role: "assistant",
-    stop_reason: "end_turn",
-    content: [
-      { type: "thinking", thinking: "", signature: "x" },
-      { type: "text", text: JSON.stringify(bookAnswer) },
-    ],
-  });
-  const response = await identify({ kind: "book", image: jpeg(10, 10) });
-  assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), bookAnswer);
-  const [{ headers, body }] = received;
-  assert.match(headers["anthropic-beta"], /server-side-fallback-2026-07-01/);
-  assert.equal(body.fallbacks, "default");
-  assert.equal(body.output_config.format.type, "json_schema");
-  assert.ok(!("betas" in body) && !("thinking" in body));
+test("the SDK sends every kind of photo, with the schema, the effort and the fallback", async (t) => {
+  const answers = { book: bookAnswer, shelf: { spines: [] }, comic: comicAnswer };
+  assert.deepEqual(Object.keys(answers).sort(), Object.keys(readings).sort());
+  for (const [kind, answer] of Object.entries(answers)) {
+    const { received, identify } = await startWithRealClient(t, 200, streamedAnswer(answer));
+    const response = await identify({ kind, image: jpeg(2000, 1500) });
+    assert.equal(response.status, 200, kind);
+    assert.deepEqual(await response.json(), answer);
+    const [{ headers, body }] = received;
+    assert.match(headers["anthropic-beta"], /server-side-fallback-2026-07-01/);
+    assert.equal(body.stream, true);
+    assert.equal(body.max_tokens, readings[kind].maxTokens);
+    assert.equal(body.fallbacks, "default");
+    assert.equal(body.output_config.format.type, "json_schema");
+    assert.ok(!("betas" in body) && !("thinking" in body));
+  }
+});
+
+test("an answer cut in the middle is an error", async (t) => {
+  const whole = streamedAnswer(bookAnswer);
+  const failure = { type: "error", error: { type: "overloaded_error", message: "x" } };
+  const start = whole.slice(0, whole.indexOf("event: message_delta"));
+  for (const payload of [start, start + serverSentEvents([failure])]) {
+    const { identify } = await startWithRealClient(t, 200, payload);
+    const response = await identify({ kind: "book", image: jpeg(10, 10) });
+    assert.ok(response.status >= 500, `${response.status}`);
+  }
 });
 
 test("API errors become simple codes", async (t) => {
