@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import Testing
 
 @testable import Folium
@@ -79,6 +80,35 @@ struct ServerRecognizerTests {
         #expect(comic?.series == MonicaJovem.series)
         #expect(comic?.number == nil)
         #expect(comic?.alternatives == [12, 72])
+    }
+
+    @Test func `sends the photo again when the connection drops`() async throws {
+        let configuration = try #require(
+            ServerRecognizer.Configuration(info: ["FoliumServerHost": "drops.test", "FoliumAppToken": "token"]))
+        let sent = Mutex<[Data]>([])
+        let session = StubURLProtocol.session(host: "drops.test") { _, data in
+            let count = sent.withLock { sent in
+                sent.append(data)
+                return sent.count
+            }
+            return count < 3 ? (StubURLProtocol.connectionLost, "") : (200, #"{"spines":[]}"#)
+        }
+        let recognizer = ServerRecognizer(configuration: configuration, session: session)
+        #expect(try await recognizer.spines(in: TestSupport.image()).isEmpty)
+        let bodies = sent.withLock { $0 }
+        #expect(bodies.count == 3)
+        #expect(Set(bodies).count == 1, "the server only knows it is the same photo if nothing changes")
+    }
+
+    @Test func `a cancelled reading does not start over on the phone`() async throws {
+        let recognizer = FallbackRecognizer(
+            primary: StubRecognizer(error: URLError(.cancelled)),
+            fallback: StubRecognizer(book: RecognizedBook(title: "Do aparelho")))
+        let reading = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return try await recognizer.book(in: TestSupport.image())
+        }
+        await #expect(throws: CancellationError.self) { try await reading.value }
     }
 
     @Test func `falls back to the phone when the server fails`() async throws {

@@ -38,6 +38,9 @@ struct ServerRecognizer: Recognizer {
     private static let longestSide: CGFloat = 2576
     private static let coverLongestSide: CGFloat = 1400
 
+    /// How many times a photo is sent when the connection drops.
+    private static let attempts = 4
+
     let configuration: Configuration
     var session = URLSession.shared
 
@@ -69,10 +72,33 @@ struct ServerRecognizer: Recognizer {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer \(configuration.token)", forHTTPHeaderField: "Authorization")
         request.httpBody = try JSONEncoder().encode(Request(kind: kind, image: jpeg.base64EncodedString()))
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await answer(to: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200 else { throw Failure.badResponse(status: status) }
         return try JSONDecoder().decode(Response.self, from: data)
+    }
+
+    /// iOS closes the connection when the phone locks or another app opens, but the server goes on reading. The same
+    /// photo sent again gets that reading.
+    private func answer(to request: URLRequest) async throws -> (Data, URLResponse) {
+        for _ in 1..<Self.attempts {
+            do {
+                return try await session.data(for: request)
+            } catch let error as URLError where error.code == .networkConnectionLost {
+                await Self.waitUntilOnScreen()
+                try Task.checkCancellation()
+            }
+        }
+        return try await session.data(for: request)
+    }
+
+    /// Anything sent from the background would be lost again.
+    @MainActor
+    private static func waitUntilOnScreen() async {
+        guard UIApplication.shared.applicationState == .background else { return }
+        for await _ in NotificationCenter.default.notifications(named: UIApplication.willEnterForegroundNotification) {
+            return
+        }
     }
 }
 

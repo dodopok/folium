@@ -58,7 +58,8 @@ DEVELOPMENT_TEAM = YOURTEAMID
 ## The server
 
 `POST /v1/identify` takes a photo and answers with the book, the spines on a shelf or the comic number. Requests need
-the app token, there is a daily limit, and neither photos nor answers are logged.
+the app token, there is a daily limit, and neither photos nor answers are logged. Answers stay in memory for ten
+minutes, so a phone that loses the connection can send the same photo again without paying for another reading.
 
 ```bash
 Scripts/deploy-server.sh

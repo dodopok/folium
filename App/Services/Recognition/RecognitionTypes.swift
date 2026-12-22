@@ -81,6 +81,8 @@ struct FallbackRecognizer: Recognizer {
         } catch is CancellationError {
             throw CancellationError()
         } catch {
+            // A cancelled request fails with an error of its own, and nobody is waiting for the answer anymore.
+            try Task.checkCancellation()
             return try await recognize(fallback)
         }
     }
