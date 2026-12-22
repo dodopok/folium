@@ -70,6 +70,17 @@ struct BookcaseLayoutTests {
         #expect(widths[1] > widths[0] * 2)
     }
 
+    @Test func `real spines are not inflated to fill the shelf`() {
+        var spine = Book.sample("spine", shelf: "C2", order: 0)
+        var box = Book.sample("box", shelf: "C2", order: 1)
+        spine.measuredProportion = 0.1
+        box.measuredProportion = 0.7
+        let layout = BookcaseLayout(books: [spine, box], confirmedShelves: [ShelfID("C2")], comics: [])
+        let spines = layout[ShelfID("C2")].spines
+        #expect(spines[0].width <= spines[0].height * 0.1 * 1.2)
+        #expect(spines[1].width > 70)
+    }
+
     @Test func `comics have their own shelves`() {
         let comics = [Comic(series: MonicaJovem.series, number: 3), Comic(series: "Cebolinha", number: 10)]
         let layout = BookcaseLayout(books: [], confirmedShelves: [], comics: comics)

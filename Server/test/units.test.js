@@ -6,7 +6,7 @@ import { readConfig } from "../src/config.js";
 import { DailyLimiter } from "../src/dailyLimiter.js";
 import { parseJPEG, visibleSize } from "../src/image.js";
 import { readings } from "../src/readings.js";
-import { jpeg } from "./support.js";
+import { jpeg, spineAnswer } from "./support.js";
 
 test("config has safe defaults", () => {
   assert.deepEqual(readConfig({}), {
@@ -60,14 +60,13 @@ test("knows the size at which Claude sees a photo", () => {
   assert.deepEqual(portrait, { width: height, height: width });
 });
 
-test("shelf boxes become parts of the photo", () => {
-  const spine = { title: "A", author: "", publisher: "", isLyingFlat: false, readsUpwards: true, isLegible: true };
+test("shelf corners become parts of the photo, with the box around them", () => {
   const { spines } = readings.shelf.toResponse(
     {
       spines: [
-        { left: 100, top: 50, right: 200, bottom: 450, ...spine },
-        { left: 900, top: 0, right: 1100, bottom: 500, ...spine },
-        { left: 300, top: 10, right: 300, bottom: 400, ...spine },
+        spineAnswer([[100, 60], [150, 50], [200, 440], [150, 450]], { isCovered: true }),
+        spineAnswer([[900, 0], [1100, 0], [1100, 500], [900, 500]]),
+        spineAnswer([[300, 10], [300, 10], [300, 400], [300, 400]]),
       ],
     },
     { width: 1000, height: 500 },
@@ -76,8 +75,15 @@ test("shelf boxes become parts of the photo", () => {
     [0.1, 0.1, 0.2, 0.9],
     [0.9, 0, 1, 1],
   ]);
+  assert.deepEqual(spines[0].corners, [
+    [0.1, 0.12],
+    [0.15, 0.1],
+    [0.2, 0.88],
+    [0.15, 0.9],
+  ]);
   assert.equal(spines[0].title, "A");
-  assert.ok(!("left" in spines[0]));
+  assert.deepEqual(spines.map((item) => item.isCovered), [true, false]);
+  assert.ok(!("topLeftX" in spines[0]));
 });
 
 test("the shelf prompt keeps out other shelves and guesses", () => {

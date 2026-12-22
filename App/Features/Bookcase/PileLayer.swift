@@ -28,6 +28,7 @@ final class PileLayer: CALayer {
         for book in books {
             hasher.combine(book.id)
             hasher.combine(book.updatedAt)
+            hasher.combine(PhotoStore.shared.hasSpine(of: book))
         }
         let newSignature = hasher.finalize()
         guard newSignature != signature else { return }

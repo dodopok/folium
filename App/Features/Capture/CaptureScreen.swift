@@ -16,6 +16,7 @@ struct CaptureScreen: View {
     @State private var shelf: ShelfID
     @State private var step = Step.camera
     @State private var camera = CameraController()
+    @State private var isSaving = false
 
     init(request: CaptureRequest) {
         _mode = State(initialValue: request.mode)
@@ -41,6 +42,7 @@ struct CaptureScreen: View {
                     .transition(.opacity)
             case .shelf(let scan):
                 ShelfReviewScreen(scan: scan, onBack: { show(.camera) }, onConfirm: confirm)
+                    .disabled(isSaving)
                     .transition(.opacity)
             }
         }
@@ -69,9 +71,19 @@ struct CaptureScreen: View {
     }
 
     private func confirm(_ scan: ShelfScan, keepsMissing: Bool) {
+        guard !isSaving else { return }
+        isSaving = true
+        Task { save(scan, spinePhotos: await scan.spinePhotos(), keepsMissing: keepsMissing) }
+    }
+
+    private func save(_ scan: ShelfScan, spinePhotos: [String: UIImage], keepsMissing: Bool) {
         var readings = scan.readings
-        for index in readings.indices where !readings[index].book.hasCover {
-            readings[index].book.coverPhotoID = scan.cover(of: readings[index].book.id).flatMap { library.addPhoto($0) }
+        for index in readings.indices {
+            let id = readings[index].book.id
+            if !readings[index].book.hasCover {
+                readings[index].book.coverPhotoID = scan.cover(of: id).flatMap { library.addPhoto($0) }
+            }
+            if let photo = spinePhotos[id] { library.setSpinePhoto(photo, of: &readings[index].book) }
         }
         library.confirm(
             scan.shelf, with: readings, photoID: library.addPhoto(scan.photo, longestSide: 2000),

@@ -1,12 +1,19 @@
 import UIKit
 
-/// Draws book spines, standing or lying flat, and rows of them.
+/// Draws book spines, standing or lying flat, and rows of them. The real spine is used when there is a photo of it.
 struct SpineRenderer {
     var photos = PhotoStore.shared
 
     // MARK: - Standing
 
     func drawStanding(_ book: Book, in rect: CGRect, context: CGContext) {
+        if let photo = photo(of: book, length: rect.height, context: context) {
+            withClippedBook(rect, context: context) {
+                draw(photo, of: book, in: rect, context: context)
+                withFaintShade(context) { ArtDrawing.shadeHorizontally(context, rect) }
+            }
+            return
+        }
         let look = BookAppearance(book)
         // Some spines repeat a piece of the cover, like many real ones do.
         let artHeight = look.variant < 4 && rect.width > 11 && book.hasCover ? (rect.height * 0.3).rounded() : 0
@@ -120,6 +127,19 @@ struct SpineRenderer {
     }
 
     func drawFlat(_ book: Book, in rect: CGRect, fontSize: CGFloat, style: FlatStyle, context: CGContext) {
+        if let photo = photo(of: book, length: rect.width, context: context) {
+            withClippedBook(rect, context: context) {
+                context.saveGState()
+                // The photo is stored standing up: the top of the book goes to the left.
+                context.translateBy(x: rect.minX, y: rect.maxY)
+                context.rotate(by: -.pi / 2)
+                let standing = CGRect(x: 0, y: 0, width: rect.height, height: rect.width)
+                draw(photo, of: book, in: standing, context: context)
+                context.restoreGState()
+                withFaintShade(context) { ArtDrawing.shadeVertically(context, rect) }
+            }
+            return
+        }
         let look = BookAppearance(book)
         let color = UIColor(hex: look.foreground)
         withClippedBook(rect, context: context) {
@@ -167,6 +187,37 @@ struct SpineRenderer {
         draw()
         context.restoreGState()
         UIGraphicsPopContext()
+    }
+
+    // MARK: - Real spines
+
+    /// Sizes in which spine photos are decoded: the whole bookcase and one shelf up close.
+    private static let photoPixels: (far: CGFloat, near: CGFloat) = (360, 900)
+    /// A spine may be drawn a little wider than it is, but not so much that the letters look wrong.
+    private static let maximumStretch: CGFloat = 1.25
+
+    private func photo(of book: Book, length: CGFloat, context: CGContext) -> UIImage? {
+        let transform = context.userSpaceToDeviceSpaceTransform
+        let pixels = length * hypot(transform.a, transform.b)
+        let sizes = Self.photoPixels
+        return photos.spine(of: book, pixels: pixels <= sizes.far ? sizes.far : sizes.near)
+    }
+
+    /// Fills the spine with the photo. When the space is too wide, the colour of the book completes the sides.
+    private func draw(_ photo: UIImage, of book: Book, in rect: CGRect, context: CGContext) {
+        let widest = rect.height * photo.size.width / photo.size.height * Self.maximumStretch
+        UIColor(hex: BookAppearance(book).background).setFill()
+        context.fill(rect)
+        context.interpolationQuality = .high
+        photo.draw(in: rect.insetBy(dx: max(0, (rect.width - widest) / 2), dy: 0))
+    }
+
+    /// The photo already has the light of the room; this only separates each book from the next.
+    private func withFaintShade(_ context: CGContext, draw: () -> Void) {
+        context.saveGState()
+        context.setAlpha(0.5)
+        draw()
+        context.restoreGState()
     }
 
     // MARK: - Rows

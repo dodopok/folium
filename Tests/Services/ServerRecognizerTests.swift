@@ -67,6 +67,20 @@ struct ServerRecognizerTests {
         let spines = try await recognizer.spines(in: TestSupport.image())
         #expect(spines.map(\.title) == ["A"])
         #expect(spines.first?.direction == .topToBottom)
+        #expect(spines.first?.corners == nil, "a server from before the corners still works")
+    }
+
+    @Test func `reads the outline of a spine and whether it is covered`() async throws {
+        let recognizer = try recognizer(
+            "corners.test",
+            body: """
+                {"spines":[{"box":[0.1,0.2,0.2,0.9],"corners":[[0.1,0.2],[0.15,0.2],[0.2,0.9],[0.15,0.9]],"title":"A",
+                "author":"","publisher":"","isLyingFlat":false,"readsUpwards":false,"isLegible":true,
+                "isCovered":true}]}
+                """)
+        let spine = try #require(try await recognizer.spines(in: TestSupport.image()).first)
+        #expect(spine.corners?.bottomRight == CGPoint(x: 0.2, y: 0.9))
+        #expect(spine.isCovered)
     }
 
     @Test func `reads a comic whose number is missing`() async throws {

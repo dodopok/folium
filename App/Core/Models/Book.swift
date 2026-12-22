@@ -24,9 +24,13 @@ struct Book: SyncedRecord {
     var coverPhotoID: String?
     /// Background, text and accent colours in hexadecimal, when the real ones are known.
     var spineColors: [String]?
+    /// Real spine, cut from the photo of the shelf and standing up. Without it, the spine is drawn.
+    var spinePhotoID: String?
     /// Spine measurements read from the shelf photo, as fractions of the shelf width and height.
     var measuredThickness: Double?
     var measuredHeight: Double?
+    /// Thickness of the book divided by its height, when all of its spine could be measured.
+    var measuredProportion: Double?
 
     /// Confirmed spot. `nil` until someone photographs the shelf or picks the spot.
     var placement: Placement?
@@ -50,7 +54,7 @@ extension Book {
         author.split(separator: ",").first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
     }
 
-    var photoIDs: [String] { [coverPhotoID, rarity?.photoID].compactMap { $0 } }
+    var photoIDs: [String] { [coverPhotoID, spinePhotoID, rarity?.photoID].compactMap { $0 } }
 }
 
 struct Placement: Codable, Hashable {

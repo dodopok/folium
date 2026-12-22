@@ -22,6 +22,11 @@ Server/            Small Node service that holds the Claude key. The app never s
 Scripts/           Server deploy, Claude key and TestFlight.
 ```
 
+Every spine is drawn until its shelf is photographed. When the photo is confirmed, the app cuts out each spine, undoes
+the perspective and shows it on the bookcase. The drawing stays for books with something in front of them and for
+photos read without the server, which is what finds the exact corners. The page of a book can also take a photo of its
+spine alone.
+
 The library is a set of plain values in one JSON file plus a folder of photos. `CloudSync` mirrors it to a CloudKit
 zone, and the owner shares that zone with an invitation.
 

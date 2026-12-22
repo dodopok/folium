@@ -81,51 +81,76 @@ struct ShelfScan: Identifiable {
 
     /// Cut of the photo with one spine, turned so it can be read.
     func image(of item: Item) -> UIImage? {
-        let size = photo.pixelSize
-        let box = item.spine.box
-        let rect = CGRect(
-            x: box.minX * size.width, y: box.minY * size.height, width: box.width * size.width,
-            height: box.height * size.height
-        ).insetBy(dx: -size.width * 0.004, dy: -size.height * 0.01)
-        guard let crop = photo.cropped(to: rect), let image = crop.cgImage else { return nil }
+        guard
+            let crop = item.spine.straightened(from: photo) ?? cropWithMargin(of: item), let image = crop.cgImage
+        else { return nil }
         guard crop.size.height > crop.size.width else { return crop }
         return UIImage(
             cgImage: image, scale: 1, orientation: item.spine.direction == .topToBottom ? .left : .right)
+    }
+
+    private func cropWithMargin(of item: Item) -> UIImage? {
+        let size = photo.pixelSize
+        return photo.cropped(
+            to: item.spine.box.scaled(to: size).insetBy(dx: -size.width * 0.004, dy: -size.height * 0.01))
+    }
+
+    /// Real spine of each matched book, standing up. Leaves out the ones with something in front.
+    func spinePhotos() async -> [String: UIImage] {
+        await Task.detached(priority: .userInitiated) {
+            var photos: [String: UIImage] = [:]
+            for item in items {
+                if let book = item.matchedBook { photos[book.id] = item.spine.standing(from: photo) }
+            }
+            return photos
+        }.value
     }
 
     /// Matched books in shelf order, with the measurements and colours seen in the photo.
     var readings: [ShelfReading] {
         items.compactMap { item in
             guard var book = item.matchedBook else { return nil }
-            if !item.spine.isLyingFlat, !measuredHeights.isEmpty {
-                book.measuredThickness = item.spine.box.width / occupiedWidth
-                book.measuredHeight = min(1, item.spine.box.height / (measuredHeights.max() ?? 1))
+            let size = item.spine.size(in: photo)
+            if !item.spine.isLyingFlat, let tallest = standingSpines.map({ $0.size(in: photo).height }).max() {
+                book.measuredThickness = size.width / occupiedWidth
+                book.measuredHeight = min(1, size.height / tallest)
             }
-            if let crop = cropForColors(of: item) { book.spineColors = SpinePalette.colors(from: crop) }
+            // A hidden spine measures wrong, and must not distort a photo taken before.
+            if !item.spine.isCovered || book.spinePhotoID == nil {
+                book.measuredProportion = item.spine.proportion(in: photo) ?? book.measuredProportion
+            }
+            if book.spinePhotoID == nil, let crop = cropForColors(of: item) {
+                book.spineColors = SpinePalette.colors(from: crop)
+            }
             return ShelfReading(book: book, isLyingFlat: item.spine.isLyingFlat)
         }
     }
 
-    private var standingBoxes: [CGRect] { items.map(\.spine).filter { !$0.isLyingFlat }.map(\.box) }
-    private var measuredHeights: [CGFloat] { standingBoxes.map(\.height) }
+    private var standingSpines: [RecognizedSpine] { items.map(\.spine).filter { !$0.isLyingFlat } }
 
+    /// Width of the part of the shelf that has standing books, in pixels.
     private var occupiedWidth: CGFloat {
-        let boxes = standingBoxes
-        guard let left = boxes.map(\.minX).min(), let right = boxes.map(\.maxX).max(), right > left else { return 1 }
-        return right - left
+        let boxes = standingSpines.map(\.box)
+        guard let left = boxes.map(\.minX).min(), let right = boxes.map(\.maxX).max(), right > left else {
+            return photo.pixelSize.width
+        }
+        return (right - left) * photo.pixelSize.width
     }
 
     private func cropForColors(of item: Item) -> UIImage? {
-        let size = photo.pixelSize, box = item.spine.box
-        return photo.cropped(
-            to: CGRect(
-                x: box.minX * size.width, y: box.minY * size.height, width: box.width * size.width,
-                height: box.height * size.height))
+        photo.cropped(to: item.spine.box.scaled(to: photo.pixelSize))
+    }
+}
+
+extension CGRect {
+    /// From parts of a photo to pixels.
+    fileprivate func scaled(to size: CGSize) -> CGRect {
+        CGRect(x: minX * size.width, y: minY * size.height, width: width * size.width, height: height * size.height)
     }
 }
 
 extension RecognizedSpine {
-    fileprivate var asBook: RecognizedBook {
+    var asBook: RecognizedBook {
         RecognizedBook(title: title, author: author, publisher: publisher, transcript: transcript)
     }
 }

@@ -7,6 +7,7 @@
 
 const text = { type: "string" };
 const flag = { type: "boolean" };
+const pixel = { type: "integer" };
 const confidence = { type: "string", enum: ["low", "medium", "high"] };
 
 function object(properties) {
@@ -47,7 +48,7 @@ const shelf = {
   prompt: ({ width, height }) =>
     "This photo shows one shelf of a bookcase in a home library in Brazil. " +
     "List every book of the main shelf, one entry per physical book: standing books from left to right, then books " +
-    "lying flat from top to bottom. Leave out books of the shelves above and below, which appear cut at the edges " +
+    "lying flat from bottom to top. Leave out books of the shelves above and below, which appear cut at the edges " +
     "of the photo, and anything that is not a book, such as toys, cups and notebooks. " +
     `${COMMON_RULES} ` +
     "Books may lean, be upside down or be partly covered: read each spine by itself and never join the text of two " +
@@ -58,31 +59,36 @@ const shelf = {
     "readsUpwards is true when the title of a standing spine starts at the bottom and runs up. " +
     "Include books whose spine cannot be read, with isLegible false and empty texts. " +
     `The image is ${width} pixels wide and ${height} pixels high. ` +
-    "For each spine give the box in absolute pixel coordinates of this image, with the origin at the top left, " +
-    "tight around the spine.",
+    "For each spine give the four corners of the spine itself, in absolute pixel coordinates of this image, with the " +
+    "origin at the top left. The corners must be exact, because the spine is cut out of the photo and straightened: " +
+    "follow the edges of a leaning book, and leave out its cover, its pages and the books beside it. Top, bottom, " +
+    "left and right are as seen in the photo, also for books lying flat. " +
+    "isCovered is true when an object or another book hides part of the spine, or when the photo cuts it.",
   schema: object({
     spines: {
       type: "array",
       items: object({
-        left: { type: "integer" },
-        top: { type: "integer" },
-        right: { type: "integer" },
-        bottom: { type: "integer" },
+        topLeftX: pixel,
+        topLeftY: pixel,
+        topRightX: pixel,
+        topRightY: pixel,
+        bottomRightX: pixel,
+        bottomRightY: pixel,
+        bottomLeftX: pixel,
+        bottomLeftY: pixel,
         title: text,
         author: text,
         publisher: text,
         isLyingFlat: flag,
         readsUpwards: flag,
         isLegible: flag,
+        isCovered: flag,
       }),
     },
   }),
-  toResponse: ({ spines }, { width, height }) => ({
+  toResponse: ({ spines }, size) => ({
     spines: spines
-      .map(({ left, top, right, bottom, ...spine }) => ({
-        box: [portion(left, width), portion(top, height), portion(right, width), portion(bottom, height)],
-        ...spine,
-      }))
+      .map((spine) => withPosition(spine, size))
       .filter(({ box: [left, top, right, bottom] }) => right > left && bottom > top),
   }),
 };
@@ -115,6 +121,20 @@ const comic = {
 };
 
 export const readings = { book, shelf, comic };
+
+/** Adds the corners, clockwise from the top left, and the box around them, all from 0 to 1. */
+function withPosition(
+  { topLeftX, topLeftY, topRightX, topRightY, bottomRightX, bottomRightY, bottomLeftX, bottomLeftY, ...spine },
+  { width, height },
+) {
+  const xs = [topLeftX, topRightX, bottomRightX, bottomLeftX].map((x) => portion(x, width));
+  const ys = [topLeftY, topRightY, bottomRightY, bottomLeftY].map((y) => portion(y, height));
+  return {
+    box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)],
+    corners: xs.map((x, index) => [x, ys[index]]),
+    ...spine,
+  };
+}
 
 /** Position from 0 to 1. */
 function portion(pixel, side) {

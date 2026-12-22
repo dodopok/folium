@@ -63,6 +63,37 @@ struct BookIdentifierTests {
         #expect(try await identifier().identify(TestSupport.image()) == nil)
     }
 
+    private func spine(
+        _ title: String, x: Double, isCovered: Bool = false, isApproximate: Bool = false
+    ) -> RecognizedSpine {
+        let corners = PhotoCorners([[x, 0.1], [x + 0.2, 0.1], [x + 0.2, 0.9], [x, 0.9]])!
+        return RecognizedSpine(
+            box: corners.bounds, corners: corners, isCovered: isCovered, title: title, isApproximate: isApproximate)
+    }
+
+    private func findSpine(among spines: [RecognizedSpine]) async throws -> RecognizedSpine {
+        let identifier = BookIdentifier(
+            library: store, recognizer: StubRecognizer(spines: spines), metadata: StubMetadata())
+        return try await identifier.spine(of: try #require(store.book("book.2")), in: TestSupport.image())
+    }
+
+    @Test func `finds the spine of a book among its neighbours`() async throws {
+        let ferrovias = spine("História das Ferrovias", x: 0.1)
+        #expect(try await findSpine(among: [ferrovias, spine("O Jardim das Marés", x: 0.4)]) == ferrovias)
+        let unreadable = spine("", x: 0.4)
+        #expect(try await findSpine(among: [spine("O Jardim das Marés", x: 0.1), unreadable]) == unreadable)
+    }
+
+    @Test func `says why a spine could not be used`() async {
+        await #expect(throws: SpinePhotoFailure.notFound) { try await findSpine(among: []) }
+        await #expect(throws: SpinePhotoFailure.incomplete) {
+            try await findSpine(among: [spine("História das Ferrovias", x: 0.1, isCovered: true)])
+        }
+        await #expect(throws: SpinePhotoFailure.serverUnavailable) {
+            try await findSpine(among: [spine("História das Ferrovias", x: 0.1, isApproximate: true)])
+        }
+    }
+
     @Test func `the internet only shows books that are not in the library`() async throws {
         let owned = OnlineBook(id: "1", details: BookDetails(title: "O Jardim das Marés"), isbn: ISBN("9788535902778"))
         let other = OnlineBook(id: "2", details: BookDetails(title: "O Jardim"), isbn: ISBN("9788573253955"))

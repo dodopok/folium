@@ -53,6 +53,14 @@ final class PhotoStore: @unchecked Sendable {
             ?? book.bundledCover.flatMap { bundledCover($0, pixels: pixels) }
     }
 
+    /// Real spine of the book, standing up.
+    func spine(of book: Book, pixels: CGFloat) -> UIImage? { book.spinePhotoID.flatMap { image($0, pixels: pixels) } }
+
+    /// Whether the real spine can be shown. A photo may arrive from the other phone after its book.
+    func hasSpine(of book: Book) -> Bool {
+        book.spinePhotoID.map { FileManager.default.fileExists(atPath: url(for: $0).path) } ?? false
+    }
+
     /// Height divided by width of the cover, read from the header of the file without decoding it.
     func coverProportion(of book: Book) -> CGFloat? {
         guard let url = coverURL(of: book) else { return nil }

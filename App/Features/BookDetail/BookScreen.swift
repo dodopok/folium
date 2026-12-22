@@ -3,13 +3,14 @@ import SwiftUI
 /// Page of one book. Touching a neighbour on the shelf preview switches the page to it.
 struct BookScreen: View {
     private enum Sheet: String, Identifiable {
-        case editor, placement, cover, dedication, collections
+        case editor, placement, cover, spine, dedication, collections
         var id: String { rawValue }
     }
 
     @Environment(LibraryStore.self) private var library
     @Environment(AppRouter.self) private var router
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.bookIdentifier) private var identifier
     @State private var bookID: String
     @State private var sheet: Sheet?
     @State private var isConfirmingDeletion = false
@@ -101,6 +102,12 @@ struct BookScreen: View {
                 Button("Editar") { sheet = .editor }
                 Button(book.isPlaced ? "Mudar de lugar" : "Escolher o lugar") { sheet = .placement }
                 Button("Trocar a foto da capa") { sheet = .cover }
+                Button(book.spinePhotoID == nil ? "Fotografar a lombada" : "Trocar a foto da lombada") {
+                    sheet = .spine
+                }
+                if book.spinePhotoID != nil {
+                    Button("Usar a lombada desenhada") { library.removeSpinePhoto(of: book.id) }
+                }
                 Button("Coleções") { sheet = .collections }
                 if book.isRare {
                     Button("Tirar das raridades") { withAnimation(.sheet) { update(book) { $0.rarity = nil } } }
@@ -186,6 +193,7 @@ struct BookScreen: View {
                     book, on: shelf, position: library.layout.positionDescription(of: book.id))
             }
         case .cover: PhotoSourceSheet(title: "Foto da capa") { replaceCover(of: book, with: $0) }
+        case .spine: PhotoSourceSheet(title: "Foto da lombada") { photographSpine(of: book, in: $0) }
         case .dedication:
             PhotoSourceSheet(title: "Foto da raridade") { photo in
                 withAnimation(.sheet) {
@@ -208,7 +216,30 @@ struct BookScreen: View {
         if let previous = book.coverPhotoID { library.deletePhoto(previous) }
         update(book) {
             $0.coverPhotoID = library.addPhoto(photo)
-            $0.spineColors = SpinePalette.colors(from: photo) ?? $0.spineColors
+            // The colours of the real spine are better than the ones of the cover.
+            if $0.spinePhotoID == nil { $0.spineColors = SpinePalette.colors(from: photo) ?? $0.spineColors }
+        }
+    }
+
+    /// Goes on in the background, so the next book can be photographed meanwhile.
+    private func photographSpine(of book: Book, in photo: UIImage) {
+        guard let identifier else { return }
+        router.show(.init(title: "Lendo a lombada", detail: book.title), seconds: 60)
+        Task {
+            do {
+                let spine = try await identifier.spine(of: book, in: photo)
+                let image = await Task.detached { spine.standing(from: photo) }.value
+                guard let image, var updated = library.book(book.id) else { throw SpinePhotoFailure.notFound }
+                library.setSpinePhoto(image, of: &updated)
+                updated.measuredProportion = spine.proportion(in: photo)
+                library.save(updated)
+                Haptics.success()
+                router.show(.init(title: "Lombada atualizada", detail: book.title))
+            } catch {
+                Haptics.warning()
+                let reason = (error as? SpinePhotoFailure) ?? .serverUnavailable
+                router.show(.init(title: "A lombada não mudou", detail: reason.message))
+            }
         }
     }
 
