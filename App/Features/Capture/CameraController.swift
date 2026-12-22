@@ -25,6 +25,8 @@ final class CameraController {
     @ObservationIgnored private let photoOutput = AVCapturePhotoOutput()
     @ObservationIgnored private let queue = DispatchQueue(label: "com.dodopok.folium.camera", qos: .userInitiated)
     @ObservationIgnored private var device: AVCaptureDevice?
+    /// Knows how the phone is being held, even with the screen locked in portrait.
+    @ObservationIgnored private var rotation: AVCaptureDevice.RotationCoordinator?
     @ObservationIgnored private var frames: FrameReceiver?
     @ObservationIgnored private var tracker = SteadinessTracker()
     @ObservationIgnored private var photoCapture: PhotoCapture?
@@ -52,6 +54,7 @@ final class CameraController {
             return
         }
         self.device = device
+        rotation = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: nil)
         availability = .ready
         queue.async { [session] in session.startRunning() }
     }
@@ -111,11 +114,20 @@ final class CameraController {
     func takePhoto() async -> UIImage? {
         guard availability == .ready, session.isRunning, photoCapture == nil else { return nil }
         defer { photoCapture = nil }
+        keepPhotoUpright()
         return await withCheckedContinuation { continuation in
             let capture = PhotoCapture { continuation.resume(returning: $0) }
             photoCapture = capture
             photoOutput.capturePhoto(with: AVCapturePhotoSettings(), delegate: capture)
         }
+    }
+
+    /// A shelf is often photographed with the phone on its side. Without this the books come out lying down.
+    /// Only the photo turns: the live image stays in portrait, like the screen.
+    private func keepPhotoUpright() {
+        guard let rotation, let connection = photoOutput.connection(with: .video) else { return }
+        let angle = rotation.videoRotationAngleForHorizonLevelCapture
+        if connection.isVideoRotationAngleSupported(angle) { connection.videoRotationAngle = angle }
     }
 
     var hasTorch: Bool { availability == .ready && device?.hasTorch == true }
