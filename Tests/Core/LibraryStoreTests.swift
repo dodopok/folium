@@ -116,13 +116,25 @@ struct PlacementTests {
         let readings = [
             ShelfReading(book: store.book("book.other")!), ShelfReading(book: store.book("book.0")!, isLyingFlat: true),
         ]
-        let missing = store.confirm(ShelfID("C2"), with: readings, photoID: "photo-1")
-        #expect(missing == 2)
+        #expect(store.booksMissing(from: readings, on: ShelfID("C2")).map(\.id) == ["book.1", "book.2"])
+        store.confirm(ShelfID("C2"), with: readings, photoID: "photo-1", keepsMissing: false)
         #expect(store.placedBooks(on: ShelfID("C2")).map(\.id) == ["book.other", "book.0"])
         #expect(store.book("book.1")?.placement == nil)
         #expect(store.shelf(ShelfID("C2")).isConfirmed)
         #expect(store.shelf(ShelfID("C2")).photoID == "photo-1")
         #expect(store.confirmedShelves == [ShelfID("C2")])
+    }
+
+    @Test func `books missing from the photo can stay beside their old neighbours`() {
+        let store = TestSupport.store(
+            shelf(4) + [.sample("flat", shelf: "C2", order: 9, isLyingFlat: true), .sample("new")])
+        let readings = ["book.1", "book.new", "book.3"].map { ShelfReading(book: store.book($0)!) }
+        store.confirm(ShelfID("C2"), with: readings, photoID: nil, keepsMissing: true)
+        #expect(
+            store.placedBooks(on: ShelfID("C2")).map(\.id)
+                == ["book.0", "book.1", "book.2", "book.new", "book.3", "book.flat"])
+        #expect(store.book("book.flat")?.placement?.isLyingFlat == true)
+        #expect(store.activities.first?.predicate == "conferiu a prateleira C2, com 6 livros")
     }
 
     @Test func `suggests the author's shelf, then the subject, then the emptiest`() {

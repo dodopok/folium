@@ -29,6 +29,8 @@ final class InvitationInbox {
     static let shared = InvitationInbox()
 
     private(set) var pending: CKShare.Metadata?
+    /// Waits for a yes, because the shared library takes the place of the one on this phone.
+    var isAsking = false
 
     func receive(_ metadata: CKShare.Metadata) { pending = metadata }
 

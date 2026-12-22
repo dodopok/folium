@@ -25,7 +25,27 @@ extension CloudSync {
         return saved
     }
 
-    /// Opened from the invitation link.
+    enum InvitationEffect: Equatable {
+        /// This phone already takes part in the library, or created it.
+        case nothing
+        /// There is no library here yet.
+        case opens
+        /// The library of this phone would give way to the shared one.
+        case replaces
+    }
+
+    func effect(of metadata: CKShare.Metadata) -> InvitationEffect {
+        guard metadata.participantRole != .owner else { return .nothing }
+        return effect(ofJoining: metadata.share.recordID.zoneID)
+    }
+
+    func effect(ofJoining zoneID: CKRecordZone.ID) -> InvitationEffect {
+        guard library.isOpen else { return .opens }
+        let state = states.state
+        return state.role == LibraryRole(joining: zoneID) && state.pause == nil ? .nothing : .replaces
+    }
+
+    /// Opened from the invitation link. Takes the place of the library that is on this phone.
     func accept(_ metadata: CKShare.Metadata) async {
         do {
             _ = try await container.accept(metadata)
@@ -38,7 +58,7 @@ extension CloudSync {
     }
 
     func refreshShare() async {
-        guard states.state.role != nil else { return }
+        guard states.state.role != nil, states.state.pause == nil else { return }
         let shareID = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: mapper.zoneID)
         if let share = try? await database.record(for: shareID) as? CKShare { updatePartner(from: share) }
     }

@@ -5,8 +5,12 @@ struct ShelfReviewScreen: View {
     @State var scan: ShelfScan
     /// Back to the camera, to photograph the shelf again.
     let onBack: () -> Void
-    let onConfirm: (ShelfScan) -> Void
+    /// The second value tells whether the books that did not show up in the photo stay on the shelf.
+    let onConfirm: (ShelfScan, Bool) -> Void
+    @Environment(LibraryStore.self) private var library
     @State private var reviewedItem: ShelfScan.Item?
+    @State private var missingBooks: [Book] = []
+    @State private var isAskingAboutMissing = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -17,6 +21,13 @@ struct ShelfReviewScreen: View {
             panel
         }
         .background(Color.black.ignoresSafeArea())
+        .alert(missingTitle, isPresented: $isAskingAboutMissing) {
+            Button("Manter na \(scan.shelf.rawValue)") { onConfirm(scan, true) }
+            Button("Tirar da \(scan.shelf.rawValue)", role: .destructive) { onConfirm(scan, false) }
+            Button("Cancelar", role: .cancel) {}
+        } message: {
+            Text(missingDetail)
+        }
         .accessibilityHidden(reviewedItem != nil)
         .overlay {
             // One doubt slides out as the next one slides in.
@@ -67,13 +78,13 @@ struct ShelfReviewScreen: View {
                     }
                     if scan.matchedCount > 0 {
                         PillButton(title: "Guardar só os reconhecidos", height: 52, prominence: .secondary) {
-                            onConfirm(scan)
+                            confirm()
                         }
                     } else {
                         photographAgainButton
                     }
                 } else {
-                    PillButton(title: "Guardar na \(scan.shelf.rawValue)", height: 52) { onConfirm(scan) }
+                    PillButton(title: "Guardar na \(scan.shelf.rawValue)", height: 52) { confirm() }
                     photographAgainButton
                 }
             }
@@ -100,6 +111,27 @@ struct ShelfReviewScreen: View {
         return scan.reviewCount == 0
             ? "A ordem da foto vira a ordem da estante."
             : "Toque em uma lombada para corrigir ou trocar o livro."
+    }
+
+    // MARK: - Saving
+
+    /// Asks first when books registered on this shelf did not show up in the photo.
+    private func confirm() {
+        missingBooks = library.booksMissing(from: scan.readings, on: scan.shelf)
+        if missingBooks.isEmpty { onConfirm(scan, true) } else { isAskingAboutMissing = true }
+    }
+
+    private var missingTitle: String {
+        let verb = missingBooks.count == 1 ? "apareceu" : "apareceram"
+        return "\(counted(missingBooks.count, "livro", "livros")) da \(scan.shelf.rawValue) não \(verb) na foto"
+    }
+
+    private static let namedBooks = 3
+
+    private var missingDetail: String {
+        let names = missingBooks.prefix(Self.namedBooks).map { BookTitle.short($0.title) }.joined(separator: ", ")
+        let others = missingBooks.count - Self.namedBooks
+        return others > 0 ? "\(names) e mais \(others)." : "\(names)."
     }
 
     private func apply(_ answer: SpineReviewScreen.Answer, to item: ShelfScan.Item) {

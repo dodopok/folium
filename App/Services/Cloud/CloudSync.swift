@@ -25,6 +25,8 @@ final class CloudSync: LibrarySyncing, Sendable {
     var status = Status.disabled
     var partner: Partner?
     var share: CKShare?
+    /// Set while the sync is stopped until the user decides what to do with the library.
+    private(set) var pendingDecision: CloudPause?
 
     var isGuest: Bool {
         if case .guest = states.state.role { true } else { false }
@@ -55,13 +57,57 @@ final class CloudSync: LibrarySyncing, Sendable {
         guard isEnabled, library.isOpen, engine == nil else { return }
         guard await isSignedIn() else {
             status = .signedOut
+            pendingDecision = nil
             return
         }
-        let isFirstTime = states.state.role == nil
-        if isFirstTime { states.update { $0.role = .owner } }
-        startEngine()
-        if isFirstTime { uploadEverything() } else { retryRefusedRecords() }
+        let accountID = await currentAccountID()
+        // Another call may have started the engine during the waits above.
+        guard engine == nil else { return }
+        switch states.state.start(as: accountID) {
+        case .firstTime:
+            states.update { $0.role = .owner }
+            startEngine(accountID: accountID)
+            uploadEverything()
+        case .resume:
+            startEngine(accountID: accountID)
+            retryRefusedRecords()
+        case .reconnect:
+            startEngine(accountID: accountID)
+            uploadEverything()
+        case .blocked(let reason):
+            pause(for: reason)
+            return
+        case .unknownAccount:
+            status = .waiting("Sem resposta do iCloud")
+            return
+        }
         await refreshShare()
+    }
+
+    /// Stops syncing and keeps the library on this phone.
+    func pause(for reason: CloudPause) {
+        engine = nil
+        states.update { $0.pause(for: reason) }
+        partner = nil
+        share = nil
+        pendingDecision = reason.needsDecision ? reason : nil
+        status =
+            switch reason {
+            case .signedOut: .signedOut
+            case .accountChanged: .waiting("A conta do iCloud mudou")
+            case .invitationEnded: .waiting("O convite foi encerrado")
+            }
+    }
+
+    /// The user chose to keep the library of this phone in the account that is signed in now.
+    func keepLibraryInCurrentAccount() async {
+        guard pendingDecision != nil else { return }
+        stopEngine(forgetting: true)
+        await start()
+    }
+
+    private func currentAccountID() async -> String? {
+        try? await container.userRecordID().recordName
     }
 
     func isSignedIn() async -> Bool {
@@ -69,7 +115,13 @@ final class CloudSync: LibrarySyncing, Sendable {
         return (try? await container.accountStatus()) == .available
     }
 
-    func startEngine() {
+    /// `accountID` is `nil` when iCloud did not answer; the one already known stays.
+    func startEngine(accountID: String?) {
+        states.update {
+            $0.accountID = accountID ?? $0.accountID
+            $0.pause = nil
+        }
+        pendingDecision = nil
         let configuration = CKSyncEngine.Configuration(
             database: database, stateSerialization: states.state.engine, delegate: self)
         engine = CKSyncEngine(configuration)
@@ -82,7 +134,8 @@ final class CloudSync: LibrarySyncing, Sendable {
     }
 
     func uploadEverything() {
-        engine?.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: mapper.zoneID))])
+        // The zone of a guest belongs to whoever sent the invitation.
+        if !isGuest { engine?.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: mapper.zoneID))]) }
         enqueueSaves(library.allRecordIDs)
     }
 
@@ -98,10 +151,11 @@ final class CloudSync: LibrarySyncing, Sendable {
 
     /// Opens an empty library here and downloads the one that is in iCloud.
     func open(_ role: LibraryRole) async {
+        let accountID = await currentAccountID()
         stopEngine(forgetting: true)
         library.openEmptyLibrary()
         states.update { $0.role = role }
-        startEngine()
+        startEngine(accountID: accountID)
         do {
             try await engine?.fetchChanges()
         } catch {
