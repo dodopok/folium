@@ -98,7 +98,7 @@ struct PlacementPicker: View {
     private func describeGap(in books: [Book]) -> String {
         if index == 0 { return "O primeiro da esquerda" }
         if index >= books.count { return "O último da direita" }
-        return "Entre \(BookTitle.short(books[index - 1].title)) e \(BookTitle.short(books[index].title))"
+        return "Entre \(books[index - 1].shortTitle) e \(books[index].shortTitle)"
     }
 }
 

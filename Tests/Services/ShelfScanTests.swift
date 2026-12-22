@@ -138,6 +138,13 @@ struct ShelfScanTests {
         #expect(scan.readings.first?.book.spineColors == ["112233"])
     }
 
+    @Test func `colours come from the visible part of a covered spine`() throws {
+        var covered = leaningSpine()
+        covered.isCovered = true
+        let colors = try #require(leaningScan(covered).readings.first?.book.spineColors)
+        #expect(RGB(hex: colors[0]).green > 0.9, "white above, red below, black around")
+    }
+
     @Test func `without corners there is no real spine`() async {
         #expect(await scan([spine("Montanhas de Papel", x: 0)]).spinePhotos().isEmpty)
     }

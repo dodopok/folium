@@ -63,7 +63,9 @@ const shelf = {
     "origin at the top left. The corners must be exact, because the spine is cut out of the photo and straightened: " +
     "follow the edges of a leaning book, and leave out its cover, its pages and the books beside it. Top, bottom, " +
     "left and right are as seen in the photo, also for books lying flat. " +
-    "isCovered is true when an object or another book hides part of the spine, or when the photo cuts it.",
+    "When something is in front of a spine, still give the corners of the whole spine, as if nothing were there. " +
+    "isCovered is true when an object or another book hides more than about a tenth of the spine, or when the photo " +
+    "cuts it. A small thing in front, such as a bookmark or a charm, does not count, even over some letters.",
   schema: object({
     spines: {
       type: "array",

@@ -132,7 +132,7 @@ struct ShelfReviewScreen: View {
     private static let namedBooks = 3
 
     private var missingDetail: String {
-        let names = missingBooks.prefix(Self.namedBooks).map { BookTitle.short($0.title) }.joined(separator: ", ")
+        let names = missingBooks.prefix(Self.namedBooks).map(\.shortTitle).joined(separator: ", ")
         let others = missingBooks.count - Self.namedBooks
         return others > 0 ? "\(names) e mais \(others)." : "\(names)."
     }

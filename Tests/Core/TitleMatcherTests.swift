@@ -16,6 +16,11 @@ struct TitleMatcherTests {
         #expect(match?.confidence == .certain)
     }
 
+    @Test func `finds a book whose catalogue title starts with the author`() {
+        let matcher = TitleMatcher([.sample("1", "ANA LIMA - MARÉS ALTAS- (PORTUGUESE) - BRAZIL", author: "ANA LIMA")])
+        #expect(matcher.bestMatch(title: "Marés Altas", author: "Ana Lima")?.confidence == .certain)
+    }
+
     @Test func `tolerates reading mistakes`() {
         #expect(matcher.bestMatch(title: "HISTORIA ECLESIASTlCA")?.book.id == "book.3")
     }

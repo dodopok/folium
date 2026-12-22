@@ -4,6 +4,8 @@ import Foundation
 enum BookTitle {
     private static let subtitleSeparators = [":", ". ", " - ", " – "]
     private static let droppablePrefixes = ["Livro ", "Box "]
+    /// Shop note that is never printed on the book: "(PORTUGUESE)", "(Em Portuguese do Brasil)".
+    private static let editionNote = #"\((em )?portugu[^)]*\)?"#
     /// Words that look unfinished at the end of a shortened title.
     private static let danglingWords: Set<String> = [
         "e", "é", "de", "da", "do", "das", "dos", "a", "o", "as", "os", "em", "na", "no", "para", "por", "um", "uma",
@@ -11,13 +13,34 @@ enum BookTitle {
     ]
 
     /// Drops the subtitle: "Em Defesa de Cristo: Um Jornalista…" → "Em Defesa de Cristo".
-    static func short(_ title: String) -> String {
+    ///
+    /// Shops sometimes put the author first, "ANA LIMA - MARÉS- (PORTUGUESE) - BRAZIL", which would leave only the name.
+    static func short(_ title: String, author: String = "") -> String {
+        let title = withoutEditionNote(droppingAuthor(author, from: title))
         var result = title
         for separator in subtitleSeparators {
             if let range = result.range(of: separator) { result = String(result[..<range.lowerBound]) }
         }
         for prefix in droppablePrefixes where result.hasPrefix(prefix) { result.removeFirst(prefix.count) }
-        return result.trimmed.isEmpty ? title : result.trimmed
+        result = result.replacingOccurrences(of: #"\s*[-–]\s*$"#, with: "", options: .regularExpression).trimmed
+        return result.isEmpty ? title : result
+    }
+
+    static func withoutEditionNote(_ title: String) -> String {
+        let clean = title.replacingOccurrences(
+            of: editionNote, with: "", options: [.regularExpression, .caseInsensitive]
+        ).trimmed
+        return clean.isEmpty ? title : clean
+    }
+
+    /// "ANA LIMA - MARÉS" → "MARÉS".
+    static func droppingAuthor(_ author: String, from title: String) -> String {
+        guard !author.trimmed.isEmpty else { return title }
+        let name = NSRegularExpression.escapedPattern(for: author.trimmed)
+        let clean = title.replacingOccurrences(
+            of: #"^\s*"# + name + #"\s*[-–]\s*"#, with: "", options: [.regularExpression, .caseInsensitive]
+        ).trimmed
+        return clean.isEmpty ? title : clean
     }
 
     /// Fits two lines of a list: the whole title, without the subtitle, or cut between words.
