@@ -37,7 +37,8 @@ struct TitleMatcher {
 
         init(_ book: Book) {
             self.book = book
-            let title = CatalogueText.title(book.title), author = CatalogueText.author(book.author)
+            let title = TitleLabels.removed(from: CatalogueText.title(book.title))
+            let author = CatalogueText.author(book.author)
             titleWords = TitleMatcher.words(title)
             let shortTitleWords = TitleMatcher.words(CatalogueText.shortTitle(title))
             self.shortTitleWords = shortTitleWords
@@ -68,7 +69,7 @@ struct TitleMatcher {
     func bestMatch(
         title: String, author: String = "", nearbyText: String = "", excluding: Set<String> = []
     ) -> Match? {
-        let titleWords = Self.words(title)
+        let titleWords = Self.words(TitleLabels.removed(from: title))
         guard !titleWords.isEmpty else { return nil }
         let authorWords = Self.words(author), nearbyWords = Self.words(nearbyText)
         return best(excluding: excluding) {
@@ -128,13 +129,20 @@ struct TitleMatcher {
         _ candidate: Candidate, titleWords: [String], authorWords: [String], surnames: Set<String>,
         nearbyWords: [String]
     ) -> Evaluation {
+        let sharesAuthor = sharesAuthor(candidate, words: authorWords + nearbyWords, surnames: surnames)
+        if sharesAuthor, let whole = completed(titleWords, from: candidate) {
+            var evaluation = evaluate(
+                candidate, titleWords: whole, authorWords: authorWords, surnames: surnames, nearbyWords: nearbyWords)
+            // Part of the title was guessed, so the person is asked.
+            evaluation.isConclusive = false
+            return evaluation
+        }
         let title =
             max(
                 similarity(titleWords, candidate.titleWords),
                 similarity(titleWords, candidate.shortTitleWords) * 0.98
             ) * familiarity(of: titleWords, to: candidate)
         guard title > 0.3 else { return Evaluation() }
-        let sharesAuthor = sharesAuthor(candidate, words: authorWords + nearbyWords, surnames: surnames)
         guard sharesAuthor || !isSingleShortWord(titleWords, of: candidate) else { return Evaluation() }
         var score = title + subtitleBonus(titleWords + nearbyWords, for: candidate)
         let canCompareAuthors = !(authorWords + nearbyWords).isEmpty && !candidate.authorWords.isEmpty
@@ -158,6 +166,18 @@ struct TitleMatcher {
             || shared.contains { word in
                 candidate.surnames.contains(word) || surnames.contains { isSameWord(word, $0) }
             }
+    }
+
+    /// Something in front of a spine may cut its title: "O Herói Perdi" is "O Herói Perdido". The words before the
+    /// cut have to be the same, in the same order. `nil` when the last word is not cut.
+    private static func completed(_ words: [String], from candidate: Candidate) -> [String]? {
+        let title = candidate.shortTitleWords
+        guard words.count > 1, words.count <= title.count, let cut = words.last, cut.count > 1 else { return nil }
+        let whole = title[words.count - 1]
+        guard whole.count > cut.count, whole.hasPrefix(cut), !isSameWord(whole, cut),
+            zip(words.dropLast(), title).allSatisfy({ isSameWord($0, $1) })
+        else { return nil }
+        return words.dropLast() + [whole]
     }
 
     /// "Vida" is a publisher before it is "Pão da Vida".
@@ -239,6 +259,25 @@ struct TitleMatcher {
             previous = current
         }
         return previous[right.count]
+    }
+}
+
+/// Words around a title that say which volume or edition it is. The spine and the catalogue rarely agree on them.
+private enum TitleLabels {
+    private static let patterns = [
+        // "Livro Dois: O Filho de Netuno". At the end of a title it may be all that tells two volumes apart.
+        #"^\s*(livro|volume|vol\.?|parte|book)\s+(\d+|[ivx]+|um|dois|três|quatro|cinco|seis|sete|oito|nove|dez"#
+            + #"|one|two|three|four|five|six|seven)\s*[:.\-–]\s*"#,
+        // "Coleção Harry Potter - 7 Volumes" and "Harry Potter: Série Completa".
+        #"^\s*(box|cole[cç][aã]o)\s+"#,
+        #"\s*[:\-–(]\s*(\d+ volumes|(s[eé]rie|saga|cole[cç][aã]o) completa|box)\)?\s*$"#,
+    ]
+
+    static func removed(from title: String) -> String {
+        let clean = patterns.reduce(title) {
+            $0.replacingOccurrences(of: $1, with: "", options: [.regularExpression, .caseInsensitive])
+        }
+        return clean.trimmed.isEmpty ? title : clean.trimmed
     }
 }
 

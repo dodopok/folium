@@ -97,6 +97,35 @@ struct TitleMatcherTests {
         #expect(matcher.bestMatch(title: "Anjo", author: "Ana Reis")?.confidence == .certain)
     }
 
+    @Test func `labels of volumes and boxes do not hide the title`() {
+        let matcher = TitleMatcher([
+            .sample("1", "Coleção Torre de Areia - 7 Volumes (Em Portugues do Brasil)", author: "Ana Reis"),
+            .sample("2", "Torre de Areia e o Último Inverno", author: "Ana Reis"),
+            .sample("3", "O Barco Perdido - Livro Um (1) - Marés", author: "Bruno Lima"),
+        ])
+        let box = matcher.bestMatch(title: "Torre de Areia: Série Completa", author: "Ana Reis")
+        #expect(box?.book.id == "book.1")
+        #expect(box?.confidence == .certain)
+        let volume = matcher.bestMatch(title: "Livro Um: O Barco Perdido", author: "Bruno Lima")
+        #expect(volume?.book.id == "book.3")
+        #expect(volume?.confidence == .certain)
+        #expect(matcher.bestMatch(title: "Livro Dois: A Ilha de Sal", author: "Bruno Lima") == nil)
+    }
+
+    @Test func `a title cut in the middle of a word becomes a suggestion`() {
+        let matcher = TitleMatcher([
+            .sample("1", "O Filho de Netuno", author: "Bruno Lima"),
+            .sample("2", "O Barco Perdido", author: "Bruno Lima"),
+        ])
+        let match = matcher.bestMatch(title: "Livro Dois: O Filho de Ne", author: "Bruno Lima")
+        #expect(match?.book.id == "book.1")
+        #expect(match?.confidence == .doubtful)
+        #expect(matcher.bestMatch(title: "O Barco Perdi", author: "Bruno Lima")?.book.id == "book.2")
+        // Without the author, half a word says too little.
+        #expect(matcher.bestMatch(title: "O Filho de Ne") == nil)
+        #expect(matcher.bestMatch(title: "O Filho do Mar", author: "Bruno Lima")?.confidence != .certain)
+    }
+
     @Test func `a new book by an author is not the biography of that author`() {
         let matcher = TitleMatcher([.sample("1", "Ana Reis", author: "Bruno Lima")])
         #expect(matcher.bestMatch(inText: "RECEITAS PARA TODA HORA ANA REIS")?.confidence != .certain)
