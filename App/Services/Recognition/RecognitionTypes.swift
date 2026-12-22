@@ -36,6 +36,8 @@ struct RecognizedSpine: Equatable {
     var transcript = ""
     /// How the title is printed on a standing spine.
     var direction = TextDirection.topToBottom
+    /// Read by the phone alone, which makes more mistakes than Claude.
+    var isApproximate = false
     /// Other readings of the same spine. Only the library can tell which one makes sense.
     var alternatives: [RecognizedSpine] = []
 }

@@ -59,6 +59,8 @@ struct ShelfScan: Identifiable {
         }
     }
 
+    /// The phone read the photo by itself, because Claude was out of reach or not set up.
+    var isApproximate: Bool { items.contains(where: \.spine.isApproximate) }
     var matchedCount: Int { items.count { !$0.needsReview } }
     var firstToReview: Item? { items.first(where: \.needsReview) }
     var reviewCount: Int { items.count(where: \.needsReview) }

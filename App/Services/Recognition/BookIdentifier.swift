@@ -73,8 +73,9 @@ struct BookIdentifier {
 extension TitleMatcher {
     /// Uses the title when it was told apart, and everything that was read otherwise.
     func bestMatch(for recognized: RecognizedBook, excluding: Set<String> = []) -> Match? {
-        let author = recognized.author.isEmpty ? recognized.textBesidesTitle : recognized.author
-        let byTitle = bestMatch(title: recognized.title, author: author, excluding: excluding)
+        let byTitle = bestMatch(
+            title: recognized.title, author: recognized.author,
+            nearbyText: recognized.author.isEmpty ? recognized.textBesidesTitle : "", excluding: excluding)
         guard !recognized.transcript.isEmpty else { return byTitle }
         let byText = bestMatch(inText: recognized.transcript, excluding: excluding)
         return [byTitle, byText].compactMap { $0 }.max { $0.score < $1.score }

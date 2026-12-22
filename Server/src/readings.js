@@ -47,8 +47,13 @@ const shelf = {
   prompt: ({ width, height }) =>
     "This photo shows one shelf of a bookcase in a home library in Brazil. " +
     "List every book of the main shelf, one entry per physical book: standing books from left to right, then books " +
-    "lying flat from top to bottom. Leave out books of other shelves that appear cut at the edges. " +
+    "lying flat from top to bottom. Leave out books of the shelves above and below, which appear cut at the edges " +
+    "of the photo, and anything that is not a book, such as toys, cups and notebooks. " +
     `${COMMON_RULES} ` +
+    "Books may lean, be upside down or be partly covered: read each spine by itself and never join the text of two " +
+    "books. When only the author, the publisher or a number can be read, leave the title empty. " +
+    "Keep the volume number and the subtitle in the title when they are printed, because they tell apart the books " +
+    "of a series. " +
     "Write titles in normal capitalisation even when they are printed in capitals. " +
     "readsUpwards is true when the title of a standing spine starts at the bottom and runs up. " +
     "Include books whose spine cannot be read, with isLegible false and empty texts. " +
