@@ -42,14 +42,23 @@ extension LibraryStore {
         return (previous + next) / 2
     }
 
-    /// Makes the shelf match its photo. Returns how many books were registered there and did not show up.
-    @discardableResult
-    func confirm(_ shelf: ShelfID, with readings: [ShelfReading], photoID: String?) -> Int {
+    /// Books registered on the shelf that did not show up in its photo.
+    func booksMissing(from readings: [ShelfReading], on shelf: ShelfID) -> [Book] {
         let foundIDs = Set(readings.map(\.book.id))
-        let missing = placedBooks(on: shelf).filter { !foundIDs.contains($0.id) }
-        for var book in missing {
-            book.placement = nil
-            save(book)
+        return placedBooks(on: shelf).filter { !foundIDs.contains($0.id) }
+    }
+
+    /// Makes the shelf match its photo. The books that did not show up stay beside their old neighbours, or lose
+    /// their spot when `keepsMissing` is false.
+    func confirm(_ shelf: ShelfID, with readings: [ShelfReading], photoID: String?, keepsMissing: Bool) {
+        var readings = readings
+        if keepsMissing {
+            readings = Self.adding(booksMissing(from: readings, on: shelf), to: readings, from: placedBooks(on: shelf))
+        } else {
+            for var book in booksMissing(from: readings, on: shelf) {
+                book.placement = nil
+                save(book)
+            }
         }
         for (index, reading) in readings.enumerated() {
             var book = reading.book
@@ -65,7 +74,21 @@ extension LibraryStore {
         record.confirmedAt = Date()
         save(record)
         log("conferiu a prateleira \(shelf.rawValue), com \(counted(readings.count, "livro", "livros"))")
-        return missing.count
+    }
+
+    /// Puts each missing book after the one that was on its left before, or first when it had none.
+    private static func adding(
+        _ missing: [Book], to readings: [ShelfReading], from previous: [Book]
+    ) -> [ShelfReading] {
+        var result = readings
+        for book in missing {
+            let reading = ShelfReading(book: book, isLyingFlat: book.placement?.isLyingFlat == true)
+            let formerLeft = previous.prefix { $0.id != book.id }.map(\.id)
+            // The closest neighbour that is still on the shelf.
+            let neighbour = formerLeft.reversed().lazy.compactMap { id in result.firstIndex { $0.book.id == id } }.first
+            result.insert(reading, at: neighbour.map { $0 + 1 } ?? 0)
+        }
+        return result
     }
 
     /// Next to the same author, then the same subject, then wherever there is room.

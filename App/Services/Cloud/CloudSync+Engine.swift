@@ -107,16 +107,10 @@ extension CloudSync: CKSyncEngineDelegate {
         case .signIn:
             if !isGuest { uploadEverything() }
         case .signOut:
-            stopEngine(forgetting: true)
-            partner = nil
-            share = nil
-            status = .signedOut
+            pause(for: .signedOut)
         case .switchAccounts:
             // The library stays on this phone, but is not sent to someone else's iCloud without being asked.
-            stopEngine(forgetting: true)
-            partner = nil
-            share = nil
-            status = .waiting("A conta do iCloud mudou")
+            pause(for: .accountChanged)
         @unknown default:
             break
         }
@@ -124,13 +118,12 @@ extension CloudSync: CKSyncEngineDelegate {
 
     private func zonesDeleted(_ deletions: [CKDatabase.DatabaseChange.Deletion]) {
         guard deletions.contains(where: { $0.zoneID == mapper.zoneID }) else { return }
-        partner = nil
-        share = nil
         if isGuest {
-            // The invitation was withdrawn. What was already downloaded stays here.
-            stopEngine(forgetting: true)
-            status = .waiting("O convite foi encerrado")
+            // What was already downloaded stays here.
+            pause(for: .invitationEnded)
         } else {
+            partner = nil
+            share = nil
             states.update { $0.systemFields = [:] }
             uploadEverything()
         }

@@ -68,11 +68,13 @@ struct CaptureScreen: View {
         }
     }
 
-    private func confirm(_ scan: ShelfScan) {
-        let readings = scan.readings
-        library.confirm(scan.shelf, with: readings, photoID: library.addPhoto(scan.photo, longestSide: 2000))
+    private func confirm(_ scan: ShelfScan, keepsMissing: Bool) {
+        library.confirm(
+            scan.shelf, with: scan.readings, photoID: library.addPhoto(scan.photo, longestSide: 2000),
+            keepsMissing: keepsMissing)
         Haptics.success()
-        router.finishCapture { router.shelfWasConfirmed(scan.shelf, bookCount: readings.count) }
+        let count = library.placedBooks(on: scan.shelf).count
+        router.finishCapture { router.shelfWasConfirmed(scan.shelf, bookCount: count) }
     }
 }
 

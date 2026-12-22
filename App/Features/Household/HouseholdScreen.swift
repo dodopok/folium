@@ -12,6 +12,7 @@ struct HouseholdScreen: View {
     @State private var editing: EditableName?
     @State private var newName = ""
     @State private var userName = ""
+    @State private var isConfirmingCopy = false
 
     private struct Invitation: Identifiable {
         let share: CKShare
@@ -28,6 +29,7 @@ struct HouseholdScreen: View {
             VStack(alignment: .leading, spacing: 0) {
                 PushedHeader(title: library.info.name)
                 VStack(alignment: .leading, spacing: 0) {
+                    if let reason = cloud.pendingDecision { decisionCard(reason).padding(.top, 18) }
                     people.padding(.top, 18)
                     invitationSection
                     activity
@@ -58,6 +60,36 @@ struct HouseholdScreen: View {
             Button("Fechar", role: .cancel) {}
         } message: {
             Text(failure ?? "")
+        }
+    }
+
+    // MARK: - iCloud stopped
+
+    private func decisionCard(_ reason: CloudPause) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(reason == .invitationEnded ? "O convite foi encerrado" : "A conta do iCloud mudou")
+                .font(.system(size: 17, weight: .semibold))
+            Text(
+                reason == .invitationEnded
+                    ? "Os livros continuam neste iPhone, sem enviar nem receber mudanças. Para voltar, peça outro convite."
+                    : "Nada vai para a conta nova sem você pedir. Para continuar como antes, volte à conta anterior."
+            )
+            .font(.system(size: 14))
+            .lineSpacing(3)
+            .foregroundStyle(Color.textBody)
+            .padding(.top, 4)
+            PillButton(title: "Guardar uma cópia neste iCloud", height: 48, prominence: .secondary) {
+                isConfirmingCopy = true
+            }
+            .padding(.top, 14)
+        }
+        .padding(14)
+        .background(Color.surface, in: RoundedRectangle(cornerRadius: 16))
+        .alert("Guardar uma cópia neste iCloud?", isPresented: $isConfirmingCopy) {
+            Button("Cancelar", role: .cancel) {}
+            Button("Guardar a cópia") { Task { await cloud.keepLibraryInCurrentAccount() } }
+        } message: {
+            Text("Ela passa a ser uma biblioteca separada. As mudanças de um iPhone não aparecem mais no outro.")
         }
     }
 
@@ -118,7 +150,7 @@ struct HouseholdScreen: View {
         .foregroundStyle(Color(hex: "A6A6AF"))
         .padding(.horizontal, 4)
         .padding(.top, 10)
-        if !cloud.isGuest {
+        if !cloud.isGuest, cloud.pendingDecision == nil {
             PillButton(title: invitationTitle, isBusy: isPreparingInvitation, action: prepareInvitation)
                 .padding(.top, 16)
         }
