@@ -28,6 +28,8 @@
 	<true/>
 	<key>FoliumAppToken</key>
 	<string>$(FOLIUM_APP_TOKEN)</string>
+	<key>FoliumGoogleBooksKey</key>
+	<string>$(FOLIUM_GOOGLE_BOOKS_KEY)</string>
 	<key>FoliumServerHost</key>
 	<string>$(FOLIUM_SERVER_HOST)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

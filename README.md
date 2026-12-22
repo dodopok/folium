@@ -15,7 +15,7 @@ App/
   Features/        One folder per screen.
   Services/
     Recognition/   Reads photos: on the device first, through the server when there is one.
-    Metadata/      Looks up an ISBN on Open Library and Google Books.
+    Metadata/      Finds books by title, author or ISBN on Google Books, Open Library and BrasilAPI.
     Cloud/         Keeps both iPhones in sync through iCloud.
 Tests/             Mirrors App/.
 Server/            Small Node service that holds the Claude key. The app never sees it.
@@ -47,12 +47,26 @@ These files are personal and ignored by Git. The app builds and runs without the
 | --- | --- |
 | `App/Resources/seed.json` | The books the library starts with |
 | `App/Resources/Covers/` | Their covers, named by ISBN |
-| `App/Config/Secrets.xcconfig` | Apple team, server address and app token |
+| `App/Config/Secrets.xcconfig` | Apple team, server address, app token and Google Books key |
 
 To sign the app, create `App/Config/Secrets.xcconfig`:
 
 ```
 DEVELOPMENT_TEAM = YOURTEAMID
+```
+
+### Searching for new books
+
+Google Books refuses most requests without a key, and it is the source that knows the most Brazilian books. Without the
+key, the app still searches Open Library and looks up ISBNs on BrasilAPI. To add it:
+
+1. In the [Google Cloud console](https://console.cloud.google.com/apis/library/books.googleapis.com), enable the Books
+   API in any project and create an API key.
+2. Restrict the key to the Books API and to the iOS app `com.dodopok.Folium`, because it travels inside the app.
+3. Add it to `App/Config/Secrets.xcconfig` and send a new version:
+
+```
+FOLIUM_GOOGLE_BOOKS_KEY = YOURKEY
 ```
 
 ## The server

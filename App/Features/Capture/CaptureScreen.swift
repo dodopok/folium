@@ -69,8 +69,12 @@ struct CaptureScreen: View {
     }
 
     private func confirm(_ scan: ShelfScan, keepsMissing: Bool) {
+        var readings = scan.readings
+        for index in readings.indices where !readings[index].book.hasCover {
+            readings[index].book.coverPhotoID = scan.cover(of: readings[index].book.id).flatMap { library.addPhoto($0) }
+        }
         library.confirm(
-            scan.shelf, with: scan.readings, photoID: library.addPhoto(scan.photo, longestSide: 2000),
+            scan.shelf, with: readings, photoID: library.addPhoto(scan.photo, longestSide: 2000),
             keepsMissing: keepsMissing)
         Haptics.success()
         let count = library.placedBooks(on: scan.shelf).count

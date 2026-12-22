@@ -48,6 +48,15 @@ struct ShelfScanTests {
         #expect(scan.items.map { $0.matchedBook?.id } == [nil, "book.3"])
     }
 
+    @Test func `keeps the cover of a book found on the internet`() {
+        var scan = scan([spine("Cozinha do Norte", x: 0)])
+        let book = Book.sample("9", "Cozinha do Norte")
+        scan.confirm(book, cover: TestSupport.image(), for: scan.items[0].id)
+        #expect(scan.cover(of: book.id) != nil)
+        scan.confirm(library[0], for: scan.items[0].id)
+        #expect(scan.cover(of: library[0].id) == nil)
+    }
+
     @Test func `knows when the phone read the photo by itself`() {
         var approximate = spine("Montanhas de Papel", x: 0)
         approximate.isApproximate = true

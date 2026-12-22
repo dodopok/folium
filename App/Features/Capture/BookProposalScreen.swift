@@ -125,7 +125,7 @@ struct BookProposalScreen: View {
     private func sheetContent(_ sheet: Sheet) -> some View {
         switch sheet {
         case .lookup:
-            BookLookupSheet { found in
+            BookLookupSheet(suggestion: proposal.match == .new ? book : nil) { found in
                 // The photo still shows the right book, whatever was recognized.
                 proposal = BookProposal(book: found.book, match: found.match, cover: proposal.cover ?? found.cover)
             }
