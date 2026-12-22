@@ -3,7 +3,7 @@ import SwiftUI
 /// One spine that needs an answer.
 struct SpineReviewScreen: View {
     enum Answer {
-        case book(Book)
+        case book(Book, cover: UIImage?)
         /// Not a book, or not one to register.
         case ignore
         case later
@@ -12,8 +12,7 @@ struct SpineReviewScreen: View {
     let item: ShelfScan.Item
     let image: UIImage?
     let onAnswer: (Answer) -> Void
-    @State private var showsLookup = false
-    @State private var showsEditor = false
+    @State private var lookup: BookLookupSheet.Scope?
 
     private var suggestion: Book? {
         switch item.status {
@@ -35,16 +34,16 @@ struct SpineReviewScreen: View {
                 if let suggestion {
                     catalogueCard(suggestion).padding(.top, 10)
                     HStack(spacing: 10) {
-                        PillButton(title: "Não", height: 52, prominence: .secondary) { showsLookup = true }
-                        PillButton(title: "Sim, é este", height: 52) { onAnswer(.book(suggestion)) }
+                        PillButton(title: "Não", height: 52, prominence: .secondary) { lookup = .everything }
+                        PillButton(title: "Sim, é este", height: 52) { onAnswer(.book(suggestion, cover: nil)) }
                     }
                     .padding(.top, 18)
                 }
                 SectionTitle(suggestion == nil ? "Como identificar" : "Outras formas de identificar")
                     .padding(.top, 32)
                     .padding(.bottom, 2)
-                ListRow(icon: .search, title: "Buscar por título, autor ou ISBN") { showsLookup = true }
-                ListRow(icon: .plus, title: "Cadastrar como livro novo") { showsEditor = true }
+                ListRow(icon: .search, title: "Buscar por título, autor ou ISBN") { lookup = .everything }
+                ListRow(icon: .plus, title: "Cadastrar como livro novo") { lookup = .newBook }
                 ListRow(icon: .close, title: "Não é um livro, ignorar") { onAnswer(.ignore) }
             }
             .padding(.horizontal, 16)
@@ -53,11 +52,8 @@ struct SpineReviewScreen: View {
         }
         .foregroundStyle(.white)
         .background(Color.black.ignoresSafeArea())
-        .sheet(isPresented: $showsLookup) {
-            BookLookupSheet(suggestedTitle: item.readText) { onAnswer(.book($0.book)) }
-        }
-        .sheet(isPresented: $showsEditor) {
-            BookEditor(book: newBook, title: "Livro novo") { onAnswer(.book($0)) }
+        .sheet(item: $lookup) { scope in
+            BookLookupSheet(scope: scope, suggestion: newBook) { onAnswer(.book($0.book, cover: $0.cover)) }
         }
     }
 

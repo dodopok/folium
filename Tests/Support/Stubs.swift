@@ -21,9 +21,13 @@ struct StubRecognizer: Recognizer {
 
 struct StubMetadata: BookMetadataService {
     var details: BookDetails?
+    var results: [OnlineBook] = []
+    var cover: UIImage?
 
+    func search(_ query: String) async throws -> [OnlineBook] { results }
     func details(for isbn: ISBN) async -> BookDetails? { details }
-    func cover(for isbn: ISBN) async -> UIImage? { nil }
+    func cover(for isbn: ISBN) async -> UIImage? { cover }
+    func cover(for book: OnlineBook) async -> UIImage? { cover }
 }
 
 /// Answers requests without a network. Each test uses its own host, so tests can run at the same time.

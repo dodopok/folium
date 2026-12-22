@@ -139,7 +139,7 @@ struct ShelfReviewScreen: View {
 
     private func apply(_ answer: SpineReviewScreen.Answer, to item: ShelfScan.Item) {
         switch answer {
-        case .book(let book): scan.confirm(book, for: item.id)
+        case .book(let book, let cover): scan.confirm(book, cover: cover, for: item.id)
         case .ignore: scan.remove(item.id)
         case .later:
             reviewedItem = nil

@@ -62,4 +62,30 @@ struct BookIdentifierTests {
     @Test func `a photo without a book proposes nothing`() async throws {
         #expect(try await identifier().identify(TestSupport.image()) == nil)
     }
+
+    @Test func `the internet only shows books that are not in the library`() async throws {
+        let owned = OnlineBook(id: "1", details: BookDetails(title: "O Jardim das Marés"), isbn: ISBN("9788535902778"))
+        let other = OnlineBook(id: "2", details: BookDetails(title: "O Jardim"), isbn: ISBN("9788573253955"))
+        let unnumbered = OnlineBook(id: "3", details: BookDetails(title: "O Jardim de Inverno"))
+        let identifier = BookIdentifier(
+            library: store, recognizer: StubRecognizer(), metadata: StubMetadata(results: [owned, other, unnumbered]))
+        #expect(try await identifier.search("o jardim").map(\.id) == ["2", "3"])
+    }
+
+    @Test func `a book picked on the internet is new, complete and has a cover`() async {
+        // Same title as a book of the library, but another edition that the user picked.
+        let online = OnlineBook(
+            id: "1", details: BookDetails(title: "História das Ferrovias", author: "Caio Nunes", year: "2020"),
+            isbn: ISBN("9788573253955"))
+        let metadata = StubMetadata(
+            details: BookDetails(title: "Outro", year: "1990", pages: "320"), cover: TestSupport.image())
+        let proposal = await BookIdentifier(library: store, recognizer: StubRecognizer(), metadata: metadata)
+            .proposal(for: online)
+        #expect(proposal.match == .new)
+        #expect(proposal.book.title == "História das Ferrovias")
+        #expect(proposal.book.year == "2020")
+        #expect(proposal.book.pages == "320")
+        #expect(proposal.book.isbn == "9788573253955")
+        #expect(proposal.cover != nil)
+    }
 }

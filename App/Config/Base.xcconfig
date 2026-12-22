@@ -1,5 +1,6 @@
-// Personal values (Apple team, server host and app token) live in Secrets.xcconfig,
+// Personal values (Apple team, server host, app token and Google Books key) live in Secrets.xcconfig,
 // which is never committed. See README.md.
 FOLIUM_SERVER_HOST =
 FOLIUM_APP_TOKEN =
+FOLIUM_GOOGLE_BOOKS_KEY =
 #include? "Secrets.xcconfig"

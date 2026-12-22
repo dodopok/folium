@@ -1,6 +1,6 @@
 import UIKit
 
-/// A book proposed after a photo, a barcode or a typed ISBN. The user always confirms it.
+/// A book proposed after a photo, a barcode or a search. The user always confirms it.
 struct BookProposal: Identifiable {
     enum Match: Equatable {
         /// It is this book of the library.
@@ -14,7 +14,7 @@ struct BookProposal: Identifiable {
     /// The book of the library, or a draft for a new one.
     var book: Book
     var match: Match
-    /// Straightened cover from the photo, or the one downloaded by ISBN.
+    /// Straightened cover from the photo, or the one downloaded from the internet.
     var cover: UIImage?
 }
 
@@ -45,6 +45,25 @@ struct BookIdentifier {
         let match = TitleMatcher(library.books).bestMatch(title: draft.title, author: draft.author)
         if let match, match.confidence == .certain { return BookProposal(book: match.book, match: .maybeOwned) }
         return BookProposal(book: draft, match: .new, cover: await metadata.cover(for: isbn))
+    }
+
+    /// Books on the internet that are not in the library yet.
+    func search(_ query: String) async throws -> [OnlineBook] {
+        let owned = Set(library.books.compactMap { ISBN($0.isbn) })
+        return try await metadata.search(query).filter { book in book.isbn.map { !owned.contains($0) } ?? true }
+    }
+
+    /// The user already picked this one, so it is never taken for a similar book of the library.
+    func proposal(for online: OnlineBook) async -> BookProposal {
+        async let cover = metadata.cover(for: online)
+        var draft = Book(title: online.details.title, author: online.details.author)
+        draft.fillGaps(with: online.details)
+        if let isbn = online.isbn {
+            draft.isbn = isbn.value
+            // A search says less about each book than its own page does.
+            if let details = await metadata.details(for: isbn) { draft.fillGaps(with: details) }
+        }
+        return BookProposal(book: draft, match: .new, cover: await cover)
     }
 
     private func proposal(for recognized: RecognizedBook, cover: UIImage?) async -> BookProposal {

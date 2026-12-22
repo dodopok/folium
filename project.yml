@@ -69,6 +69,7 @@ targets:
           - PlayfairDisplay-VF.ttf
         FoliumServerHost: $(FOLIUM_SERVER_HOST)
         FoliumAppToken: $(FOLIUM_APP_TOKEN)
+        FoliumGoogleBooksKey: $(FOLIUM_GOOGLE_BOOKS_KEY)
     entitlements:
       path: App/Config/Folium.entitlements
       properties:

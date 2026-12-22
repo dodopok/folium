@@ -14,6 +14,8 @@ struct ShelfScan: Identifiable {
         let id: Int
         fileprivate(set) var spine: RecognizedSpine
         var status: Status
+        /// Cover of a book found on the internet, kept only if the shelf is saved.
+        fileprivate(set) var cover: UIImage?
 
         var matchedBook: Book? {
             guard case .matched(let book) = status else { return nil }
@@ -65,12 +67,15 @@ struct ShelfScan: Identifiable {
     var firstToReview: Item? { items.first(where: \.needsReview) }
     var reviewCount: Int { items.count(where: \.needsReview) }
 
-    mutating func confirm(_ book: Book, for itemID: Int) {
+    mutating func confirm(_ book: Book, cover: UIImage? = nil, for itemID: Int) {
         guard let index = items.firstIndex(where: { $0.id == itemID }) else { return }
         // The same book cannot be in two places.
         for other in items.indices where items[other].matchedBook?.id == book.id { items[other].status = .unknown }
         items[index].status = .matched(book)
+        items[index].cover = cover
     }
+
+    func cover(of bookID: String) -> UIImage? { items.first { $0.matchedBook?.id == bookID }?.cover }
 
     mutating func remove(_ itemID: Int) { items.removeAll { $0.id == itemID } }
 
