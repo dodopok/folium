@@ -61,6 +61,42 @@ struct TitleMatcherTests {
         #expect(TitleMatcher.likeness("norte", "carta") == 0)
     }
 
+    @Test func `volumes of a series are told apart by the subtitle`() {
+        let matcher = TitleMatcher([
+            .sample("1", "Crônicas do Porto: Invernos", author: "Bruno Lima"),
+            .sample("2", "Crônicas do Porto: Verões", author: "Bruno Lima"),
+        ])
+        #expect(matcher.bestMatch(inText: "LIMA CRONICAS DO PORTO VEROES")?.book.id == "book.2")
+        #expect(matcher.bestMatch(inText: "LIMA CRONICAS DO PORTO INVERNOS")?.book.id == "book.1")
+        // Without the subtitle it can be any of them, so the person is asked.
+        #expect(matcher.bestMatch(title: "Crônicas do Porto", author: "Lima")?.confidence == .doubtful)
+    }
+
+    @Test func `a publisher or a loose word is not a book`() {
+        let matcher = TitleMatcher([.sample("1", "Pão da Vida - Leituras", author: "Ana Reis")])
+        #expect(matcher.bestMatch(title: "Vida") == nil)
+        #expect(matcher.bestMatch(inText: "VIDA") == nil)
+    }
+
+    @Test func `the same title by someone else needs a yes`() {
+        #expect(matcher.bestMatch(title: "O Peregrino", author: "Fernando Pessoa")?.confidence != .certain)
+        // A first name in common is not the same author.
+        #expect(matcher.bestMatch(title: "O Peregrino", author: "John Moura")?.confidence != .certain)
+    }
+
+    @Test func `another piece of a book already found does not become a second book`() {
+        let matcher = TitleMatcher([
+            .sample("1", "História das Ferrovias", author: "Caio Nunes"),
+            .sample("2", "História das Pontes", author: "Caio Nunes"),
+        ])
+        #expect(matcher.bestMatch(title: "História das Ferrovias", excluding: ["book.1"]) == nil)
+    }
+
+    @Test func `notes of the catalogue do not get in the way`() {
+        let matcher = TitleMatcher([.sample("1", "Anjo (Em Portugues do Brasil)", author: "Ana Reis")])
+        #expect(matcher.bestMatch(title: "Anjo", author: "Ana Reis")?.confidence == .certain)
+    }
+
     @Test func `a new book by an author is not the biography of that author`() {
         let matcher = TitleMatcher([.sample("1", "Ana Reis", author: "Bruno Lima")])
         #expect(matcher.bestMatch(inText: "RECEITAS PARA TODA HORA ANA REIS")?.confidence != .certain)

@@ -80,6 +80,13 @@ test("shelf boxes become parts of the photo", () => {
   assert.ok(!("left" in spines[0]));
 });
 
+test("the shelf prompt keeps out other shelves and guesses", () => {
+  const prompt = readings.shelf.prompt({ width: 1000, height: 500 });
+  assert.match(prompt, /shelves above and below/);
+  assert.match(prompt, /leave the title empty/);
+  assert.match(prompt, /1000 pixels wide and 500 pixels high/);
+});
+
 test("comic alternatives leave out the answer itself", () => {
   const answer = { found: true, series: "Turma", number: 12, confidence: "medium", isMonicaJovem: true };
   const response = readings.comic.toResponse({ ...answer, alternatives: [12, 72, 0, 17, 21, 22] });

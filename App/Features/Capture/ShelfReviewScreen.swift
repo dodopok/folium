@@ -108,6 +108,9 @@ struct ShelfReviewScreen: View {
         if scan.items.count < Self.fewSpines {
             return "Poucas lombadas deram para ler. Para achar mais, chegue perto e enquadre só esta prateleira."
         }
+        if scan.isApproximate {
+            return "Foto lida sem o Claude, com menos precisão. Toque em uma lombada para corrigir."
+        }
         return scan.reviewCount == 0
             ? "A ordem da foto vira a ordem da estante."
             : "Toque em uma lombada para corrigir ou trocar o livro."
