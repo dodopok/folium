@@ -137,8 +137,15 @@ struct ShelfScan: Identifiable {
         return (right - left) * photo.pixelSize.width
     }
 
+    /// Only the spine, because the box around a leaning one also shows its neighbours.
     private func cropForColors(of item: Item) -> UIImage? {
-        photo.cropped(to: item.spine.box.scaled(to: photo.pixelSize))
+        guard let spine = item.spine.straightened(from: photo) else {
+            return photo.cropped(to: item.spine.box.scaled(to: photo.pixelSize))
+        }
+        guard item.spine.isCovered, !item.spine.isLyingFlat else { return spine }
+        // What hides a standing book usually stands on the shelf too, in front of its lower part.
+        let size = spine.pixelSize
+        return spine.cropped(to: CGRect(x: 0, y: 0, width: size.width, height: size.height * 0.6))
     }
 }
 

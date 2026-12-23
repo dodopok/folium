@@ -45,7 +45,7 @@ struct BookAppearance {
         typeface = pick(SpineTypeface.all, salt: 7)
         variant = stableHash(book.artSeed, salt: 9) % 8
         mark = pick(PublisherMark.allCases, salt: 11)
-        title = BookTitle.short(book.title)
+        title = book.shortTitle
         // Long names are reduced to the surname.
         let name = book.mainAuthor
         author = name.count > 15 ? name.split(separator: " ").last.map(String.init) ?? name : name

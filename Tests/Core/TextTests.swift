@@ -24,6 +24,17 @@ struct BookTitleTests {
         #expect(BookTitle.short(title) == expected)
     }
 
+    @Test(arguments: [
+        ("ANA LIMA - MARÉS- (PORTUGUESE) - BRAZIL", "Ana Lima", "MARÉS"),
+        ("Ana Lima: Uma Biografia", "Ana Lima", "Ana Lima"),
+        ("Ana Lima", "Ana Lima", "Ana Lima"),
+        ("Marés - Contos", "Ana Lima", "Marés"),
+        ("Marés", "", "Marés"),
+    ])
+    func `the author is not the title`(title: String, author: String, expected: String) {
+        #expect(BookTitle.short(title, author: author) == expected)
+    }
+
     @Test func `a long title fits a list without cutting words`() {
         #expect(BookTitle.compact("O Peregrino: Uma Viagem") == "O Peregrino: Uma Viagem")
         #expect(BookTitle.compact("O Jardim das Marés: Um Estudo Longo", limit: 20) == "O Jardim das Marés")

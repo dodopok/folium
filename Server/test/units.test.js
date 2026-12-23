@@ -91,6 +91,7 @@ test("the shelf prompt keeps out other shelves and guesses", () => {
   assert.match(prompt, /shelves above and below/);
   assert.match(prompt, /leave the title empty/);
   assert.match(prompt, /1000 pixels wide and 500 pixels high/);
+  assert.match(prompt, /A small thing in front, such as a bookmark or a charm, does not count/);
 });
 
 test("comic alternatives leave out the answer itself", () => {

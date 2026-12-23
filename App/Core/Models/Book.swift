@@ -54,6 +54,9 @@ extension Book {
         author.split(separator: ",").first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
     }
 
+    /// Without the subtitle, for spines and lists.
+    var shortTitle: String { BookTitle.short(title, author: author) }
+
     var photoIDs: [String] { [coverPhotoID, spinePhotoID, rarity?.photoID].compactMap { $0 } }
 }
 

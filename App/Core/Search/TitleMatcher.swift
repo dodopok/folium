@@ -37,7 +37,8 @@ struct TitleMatcher {
 
         init(_ book: Book) {
             self.book = book
-            let title = TitleLabels.removed(from: CatalogueText.title(book.title))
+            let title = TitleLabels.removed(
+                from: BookTitle.withoutEditionNote(BookTitle.droppingAuthor(book.author, from: book.title)))
             let author = CatalogueText.author(book.author)
             titleWords = TitleMatcher.words(title)
             let shortTitleWords = TitleMatcher.words(CatalogueText.shortTitle(title))
@@ -283,17 +284,9 @@ private enum TitleLabels {
 
 /// Catalogues such as Libib carry shop notes that are never printed on the book.
 private enum CatalogueText {
-    private static let editionNote = #"\((em )?portugu[^)]*\)?"#
     private static let unknownAuthors: Set<String> = [
         "unknown", "unknown author", "autor na capa", "varios", "varios autores", "na", "",
     ]
-
-    static func title(_ title: String) -> String {
-        let clean =
-            title
-            .replacingOccurrences(of: editionNote, with: "", options: [.regularExpression, .caseInsensitive]).trimmed
-        return clean.isEmpty ? title : clean
-    }
 
     /// Also cuts at a dash without a space on one side: "Hobbit- 7 Ed. 2013".
     static func shortTitle(_ title: String) -> String {
